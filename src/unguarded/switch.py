@@ -1,7 +1,6 @@
-"""The run-time half. Rewritten code calls these functions at every access check.
+"""The run-time half: the switches that rewritten code asks at every access check.
 
-Normally each one hands back what it was given, so the application behaves as written.
-Two settings change that:
+Normally they are all on, and the application behaves as written. Two settings change that:
 
   off       the id of the one check that is switched off in this run
   watching  note which test reaches which check
@@ -12,7 +11,7 @@ from __future__ import annotations
 import functools
 import inspect
 from collections import defaultdict
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from typing import Any
 
 off = ""
@@ -20,6 +19,14 @@ watching = False
 current_test = ""
 reached: defaultdict[str, set[str]] = defaultdict(set)
 unwatchable: set[str] = set()  # checks we can't see a test arrive at
+_by_path: dict[str, type] = {}
+
+
+def __getattr__(name: str) -> type:
+    """Lets Django REST import a watcher by its path, as it does with names in the settings."""
+    if name in _by_path:
+        return _by_path[name]
+    raise AttributeError(name)
 
 
 def _arrive(check: str) -> None:
@@ -27,28 +34,10 @@ def _arrive(check: str) -> None:
         reached[check].add(current_test)
 
 
-def refuse(check: str, condition: Any) -> Any:
-    """`if refuse(..., not_allowed): raise 403`"""
+def on(check: str) -> bool:
+    """Asked at every condition: `if on("...") and item.owner_id != me.id: raise 403`"""
     _arrive(check)
-    return False if check == off else condition
-
-
-def allow(check: str, condition: Any) -> Any:
-    """`if allow(..., allowed): return page`, and the result of a permission method"""
-    _arrive(check)
-    return True if check == off else condition
-
-
-def where(check: str, condition: Any) -> tuple[Any, ...]:
-    """`query.where(*where(..., Item.owner_id == me.id))`"""
-    _arrive(check)
-    return () if check == off else (condition,)
-
-
-def filters(check: str, **conditions: Any) -> Mapping[str, Any]:
-    """`Item.objects.filter(pk=pk, **filters(..., owner=me))`"""
-    _arrive(check)
-    return {} if check == off else conditions
+    return check != off
 
 
 def decorator(check: str, original: Callable[..., Any]) -> Callable[..., Any]:
@@ -83,7 +72,10 @@ def dependency(check: str, original: Any) -> tuple[Any, ...]:
 
 
 def permission(check: str, original: Any) -> tuple[Any, ...]:
-    """Django REST: `permission_classes = [*permission(..., IsOwner)]`"""
+    """Django REST: `permission_classes = [*permission(..., IsOwner)]`
+
+    The list can also hold objects (in get_permissions) or import paths (in the settings).
+    """
     if check == off:
         return ()
     if not watching:
@@ -97,7 +89,11 @@ def permission(check: str, original: Any) -> tuple[Any, ...]:
         def has_object_permission(self, request: Any, view: Any, obj: Any) -> bool:
             return True
 
-    return (Watch, original)
+    if isinstance(original, str):
+        name = f"Watch{len(_by_path)}"
+        _by_path[name] = Watch
+        return (f"{__name__}.{name}", original)
+    return (Watch if inspect.isclass(original) else Watch(), original)
 
 
 def mixin(check: str, original: type) -> type:

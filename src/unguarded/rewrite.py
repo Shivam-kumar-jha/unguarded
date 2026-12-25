@@ -1,10 +1,12 @@
 """Find the access checks in a file, and rewrite the file so that each can be switched off.
 
-Every check becomes a call into `switch`, which normally changes nothing:
+Every check gets a switch from `switch.py`, which is normally on and changes nothing:
 
-    if item.owner_id != current_user.id:     if __ug__.refuse("...", item.owner_id != current_user.id):
-    .where(Item.owner_id == current_user.id)     .where(*__ug__.where("...", Item.owner_id == ...))
-    @login_required                              @__ug__.decorator("...", login_required)
+    if item.owner_id != me.id:         if __ug__.on("...") and item.owner_id != me.id:
+    .where(Item.owner_id == me.id)     .where(*((Item.owner_id == me.id,) if __ug__.on("...") else ()))
+    @login_required                    @__ug__.decorator("...", login_required)
+
+With the switch off, the condition is not even evaluated, just as if it had been deleted.
 
 Each check also keeps the edit that would delete it from the source text. That is a second,
 separate way to remove the same check, used to print a patch and to test this file.
@@ -20,7 +22,7 @@ from importlib.util import decode_source
 from pathlib import Path
 
 from .callers import PEOPLE, Callers, FunctionNode
-from .names import is_guard, is_guard_dependency, last_name, words
+from .names import GUARD_WORDS, is_guard, is_guard_dependency, last_name, words
 from .refusals import DENIED, FAILED, refusal
 
 RUNTIME = "__ug__"
@@ -32,6 +34,7 @@ QUERIES = frozenset(
     aget_object_or_404 get_list_or_404 Q and_""".split()
 )
 LOOKUPS = frozenset({"get", "aget", "get_or_404", "one_or_404", "get_object_or_404", "aget_object_or_404"})
+MODEL_FIRST = frozenset({"get_object_or_404", "aget_object_or_404"})  # their first argument is not a condition
 RELATION_TESTS = frozenset({"or_", "any", "has", "contains", "in_"})
 OWN_RECORD = frozenset({"id", "pk", "username", "email"})  # User.id == me.id finds me; it limits nothing
 # Methods that Django and Django REST call to ask "is this allowed?"
@@ -39,6 +42,8 @@ RULES = frozenset(
     """has_permission has_object_permission test_func has_view_permission has_add_permission
     has_change_permission has_delete_permission has_module_permission""".split()
 )
+DECORATOR_LISTS = frozenset({"decorators", "method_decorators"})  # Flask's class-based views
+ROUTES = frozenset({"path", "re_path", "url"})  # Django's urls.py
 SKIPPED_FOLDERS = frozenset(
     """tests test testing migrations alembic node_modules site-packages venv .venv env .git
     __pycache__ build dist docs""".split()
@@ -162,12 +167,22 @@ class Rewriter(ast.NodeTransformer):
         return name
 
     @staticmethod
-    def _call(function: str, check: str, node: ast.expr) -> ast.Call:
+    def _call(function: str, check: str, *arguments: ast.expr) -> ast.Call:
         target = ast.Attribute(ast.Name(RUNTIME, ast.Load()), function, ast.Load())
-        return ast.copy_location(ast.Call(target, [ast.Constant(check), node], []), node)
+        return ast.Call(target, [ast.Constant(check), *arguments], [])
 
     def _spread(self, function: str, check: str, node: ast.expr) -> ast.Starred:
         return ast.copy_location(ast.Starred(self._call(function, check, node), ast.Load()), node)
+
+    def _switched(self, check: str, test: ast.expr, off: bool) -> ast.expr:
+        """`test` while the check is on. While it is off, simply `off`."""
+        on: ast.expr = self._call("on", check)
+        if off:
+            return ast.copy_location(ast.BoolOp(ast.Or(), [ast.UnaryOp(ast.Not(), on), test]), test)
+        return ast.copy_location(ast.BoolOp(ast.And(), [on, test]), test)
+
+    def _while_on(self, check: str, item: ast.expr, nothing: ast.expr) -> ast.expr:
+        return ast.copy_location(ast.IfExp(self._call("on", check), item, nothing), item)
 
     # --- An `if` that turns the request away ---------------------------------
 
@@ -203,7 +218,9 @@ class Rewriter(ast.NodeTransformer):
 
     def _condition(self, node: ast.If, found: _Refusal) -> ast.expr | None:
         test = node.test
-        verb, neutral = ("refuse", "False") if found.when_true else ("allow", "True")
+        if isinstance(test, ast.Constant):
+            return None  # `if True:` asks nothing
+        off = not found.when_true  # the answer that turns nobody away
 
         # `if not item or item.owner_id != me.id: raise 404` is two questions in one.
         # Only the second is an access check, so only that part is switched.
@@ -213,9 +230,9 @@ class Rewriter(ast.NodeTransformer):
             if parts and len(parts) < len(test.values):
                 for i in parts:
                     part = test.values[i]
-                    edit = (self.source.start(part), self.source.end(part), neutral)
+                    edit = (self.source.start(part), self.source.end(part), str(off))
                     if check := self._add("check", part, f"if {self.source.text(test)}", edit):
-                        test.values[i] = self._call(verb, check, part)
+                        test.values[i] = self._switched(check, part, off)
                 return test
 
         if found.strength != DENIED and not self._is_access_question(test, found.strength):
@@ -225,9 +242,9 @@ class Rewriter(ast.NodeTransformer):
             if found.alone:
                 edit = (self.source.start(node), self.source.end(node), "pass")
         else:
-            edit = (self.source.start(test), self.source.end(test), neutral)
+            edit = (self.source.start(test), self.source.end(test), str(off))
         check = self._add("check", node, f"if {self.source.text(test)}", edit)
-        return self._call(verb, check, test) if check else None
+        return self._switched(check, test, off) if check else None
 
     def _is_access_question(self, test: ast.expr, strength: str) -> bool:
         if strength == FAILED:
@@ -273,7 +290,7 @@ class Rewriter(ast.NodeTransformer):
         if name == "permission_classes" and arguments:
             self._permissions(arguments[0])
             return node
-        guard = is_guard(name, self.settings.guards)
+        guard = is_guard(name, self.settings.guards) or name == "requires" and _names_a_role(arguments)
         if name == "method_decorator":  # @method_decorator(login_required, name="dispatch")
             wrapped = [n for a in arguments for n in ast.walk(a) if isinstance(n, ast.Name | ast.Attribute)]
             guard = any(is_guard(last_name(n), self.settings.guards) for n in wrapped)
@@ -284,26 +301,43 @@ class Rewriter(ast.NodeTransformer):
         return self.visit(node)
 
     def visit_Return(self, node: ast.Return) -> ast.AST:
+        if self.scope[-1:] == ["get_permissions"] and node.value:  # Django REST, chosen per request
+            self._permissions(node.value)
+            return node
         if self.rule and node.value and not isinstance(node.value, ast.Constant):
             edit = (self.source.start(node.value), self.source.end(node.value), "True")
             if check := self._add("rule", node, self.source.text(node), edit):
-                node.value = self._call("allow", check, node.value)
+                node.value = self._switched(check, node.value, True)
                 return node
         return self.generic_visit(node)
 
     # --- Lists of requirements -----------------------------------------------
 
     def visit_Assign(self, node: ast.Assign) -> ast.AST:
-        if any(last_name(t) == "permission_classes" for t in node.targets):
+        names = {last_name(t) for t in node.targets}
+        if "permission_classes" in names:
             self._permissions(node.value)
             return node
+        if names & DECORATOR_LISTS and isinstance(node.value, ast.List | ast.Tuple):
+            for i, item in enumerate(node.value.elts):
+                if is_guard(last_name(item), self.settings.guards):
+                    edit = self.source.without(item, node.value)
+                    if check := self._add("decorator", item, self.source.text(item), edit):
+                        node.value.elts[i] = self._call("decorator", check, item)
+        return self.generic_visit(node)
+
+    def visit_Dict(self, node: ast.Dict) -> ast.AST:
+        """Django REST: REST_FRAMEWORK = {"DEFAULT_PERMISSION_CLASSES": ["...IsAuthenticated"]}"""
+        for key, value in zip(node.keys, node.values):
+            if isinstance(key, ast.Constant) and key.value == "DEFAULT_PERMISSION_CLASSES":
+                self._permissions(value)
         return self.generic_visit(node)
 
     def _permissions(self, group: ast.expr) -> None:
         """Django REST: permission_classes = [IsAuthenticated, IsOwner]"""
         if isinstance(group, ast.List | ast.Tuple):
             for i, item in enumerate(group.elts):
-                if last_name(item) != "AllowAny" and not isinstance(item, ast.Starred):
+                if "AllowAny" not in self.source.text(item) and not isinstance(item, ast.Starred):
                     if check := self._add("permission", item, self.source.text(item), self.source.without(item, group)):
                         group.elts[i] = self._spread("permission", check, item)
 
@@ -318,28 +352,42 @@ class Rewriter(ast.NodeTransformer):
                     if check := self._add("dependency", item, self.source.text(item), self.source.without(item, group)):
                         group.elts[i] = self._spread("dependency", check, item)
 
+    def _wrapped_view(self, view: ast.expr) -> None:
+        """Django: path("edit/", login_required(EditView.as_view()))"""
+        if isinstance(view, ast.Call) and len(view.args) == 1 and is_guard(last_name(view), self.settings.guards):
+            inside = view.args[0]
+            edit = (self.source.start(view), self.source.end(view), self.source.text(inside))
+            if check := self._add("decorator", view, self.source.text(view), edit):
+                view.func = self._call("decorator", check, view.func)
+            self._wrapped_view(inside)
+
     # --- A query limited to the caller's data --------------------------------
 
     def visit_Call(self, node: ast.Call) -> ast.AST:
         name = last_name(node.func)
         node.func = self.visit(node.func)
+        if name in ROUTES and len(node.args) > 1:
+            self._wrapped_view(node.args[1])
         narrows = name in QUERIES and not self.widening
-        if name in LOOKUPS and len(node.args) + len(node.keywords) == 1:
+        if name in LOOKUPS and len(node.args) + len(node.keywords) - (name in MODEL_FIRST) == 1:
             narrows = False  # Profile.objects.get(user=me) is how you find it, not a limit on top
         for i, arg in enumerate(node.args):
             check = None
             if narrows and self._limits_to_caller(arg):
                 check = self._add("filter", arg, f".{name}({self.source.text(arg)})", self.source.without(arg))
-            node.args[i] = self._spread("where", check, arg) if check else self.visit(arg)
+            if check:
+                either = self._while_on(check, ast.Tuple([arg], ast.Load()), ast.Tuple([], ast.Load()))
+                node.args[i] = ast.copy_location(ast.Starred(either, ast.Load()), arg)
+            else:
+                node.args[i] = self.visit(arg)
         for keyword in node.keywords:
             check = None
             if narrows and keyword.arg and keyword.arg not in OWN_RECORD and self.callers.is_caller(keyword.value):
                 code = f".{name}({self.source.text(keyword)})"
                 check = self._add("filter", keyword, code, self.source.without(keyword))
             if check:
-                call = self._call("filters", check, keyword.value)
-                call.keywords = [ast.keyword(keyword.arg, call.args.pop())]
-                keyword.arg, keyword.value = None, call
+                condition = ast.Dict([ast.Constant(keyword.arg)], [keyword.value])
+                keyword.arg, keyword.value = None, self._while_on(check, condition, ast.Dict([], []))
             elif keyword.arg == "dependencies":
                 self._dependencies(keyword.value)
             elif keyword.arg == "permission_classes":
@@ -369,6 +417,12 @@ class Rewriter(ast.NodeTransformer):
         result = self.generic_visit(node)
         self.widening = before
         return result
+
+
+def _names_a_role(arguments: Sequence[ast.expr]) -> bool:
+    """Starlette: @requires("authenticated"), @requires(["authenticated", "admin"])"""
+    texts = [n.value for a in arguments for n in ast.walk(a) if isinstance(n, ast.Constant)]
+    return any(words(str(text)) & GUARD_WORDS for text in texts)
 
 
 def _leaves(body: list[ast.stmt]) -> bool:
