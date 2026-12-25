@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .rewrite import Check, Settings
+from .source import Check, Settings
 
 CAUGHT = "caught"  # a test fails without the check
 MISSED = "missed"  # tests run through the check, and all pass without it

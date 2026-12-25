@@ -5,7 +5,8 @@ from textwrap import dedent
 
 import pytest
 
-from unguarded.rewrite import Settings, Source, checks_in
+from unguarded.inventory import checks_in
+from unguarded.source import Settings, Source
 
 FOUND = {
     # --- An `if` that turns the request away

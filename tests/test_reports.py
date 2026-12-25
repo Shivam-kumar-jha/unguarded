@@ -4,8 +4,8 @@ import json
 
 import pytest
 
+from unguarded.inventory import checks_in
 from unguarded.report import to_sarif
-from unguarded.rewrite import checks_in
 from unguarded.run import Verdict
 
 ONE_GAP = """

@@ -10,7 +10,9 @@ from importlib.util import decode_source
 from pathlib import Path
 from types import CodeType, ModuleType
 
-from .rewrite import Rewriter, Settings, is_application_file
+from .inventory import is_application_file
+from .rewrite import Rewriter
+from .source import Settings
 
 
 class _Loader(SourceFileLoader):

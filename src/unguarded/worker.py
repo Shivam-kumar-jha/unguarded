@@ -13,7 +13,7 @@ from typing import Any
 import pytest
 
 from . import importer, switch
-from .rewrite import Settings
+from .source import Settings
 
 
 class Recorder:

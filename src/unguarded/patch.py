@@ -11,7 +11,7 @@ import difflib
 from importlib.util import decode_source
 from pathlib import Path
 
-from .rewrite import Check, Source
+from .source import Check, Source
 
 
 def deleted(check: Check, root: Path) -> tuple[str, str]:

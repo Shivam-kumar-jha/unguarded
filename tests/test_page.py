@@ -4,8 +4,8 @@ from html.parser import HTMLParser
 
 import pytest
 
+from unguarded.inventory import checks_in
 from unguarded.page import to_html
-from unguarded.rewrite import checks_in
 from unguarded.run import Report, Verdict
 
 CODE = """\

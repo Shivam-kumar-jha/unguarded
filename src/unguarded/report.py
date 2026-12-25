@@ -9,8 +9,8 @@ from pathlib import Path
 from typing import Any
 
 from . import __version__
-from .rewrite import Check
 from .run import CAUGHT, MISSED, NEVER_RUN, UNCLEAR, Report, Verdict
+from .source import Check
 
 GAPS = (MISSED, NEVER_RUN)
 MEANING = {

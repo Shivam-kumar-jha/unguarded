@@ -8,7 +8,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .rewrite import Check, Inventory, Settings, find_checks, is_application_file
+from .inventory import Inventory, find_checks, is_application_file
+from .source import Check, Settings
 
 
 @dataclass

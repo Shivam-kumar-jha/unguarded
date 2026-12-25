@@ -14,11 +14,12 @@ from typing import Any
 
 from . import __version__
 from .compare import compare
+from .inventory import Inventory, find_checks
 from .page import to_html
 from .patch import diff
 from .report import GAPS, count, describe, place, save_known, split_known, summary, to_json, to_sarif
-from .rewrite import Inventory, Settings, find_checks
 from .run import CAUGHT, MISSED, NEVER_RUN, UNCLEAR, CannotRun, Project, Report, Verdict
+from .source import Settings
 
 EXAMPLES = """
 examples:

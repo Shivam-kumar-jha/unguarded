@@ -16,14 +16,13 @@ from __future__ import annotations
 
 import ast
 from collections import Counter
-from collections.abc import Iterator, Sequence
-from dataclasses import dataclass, field
-from importlib.util import decode_source
-from pathlib import Path
+from collections.abc import Sequence
+from dataclasses import dataclass
 
 from .callers import PEOPLE, Callers, FunctionNode, is_current
 from .names import GUARD_WORDS, is_guard, is_guard_dependency, last_name, words
 from .refusals import DENIED, FAILED, leaves, refusal
+from .source import Check, Edit, Node, Settings, Source
 
 RUNTIME = "__ug__"
 IGNORE = "unguarded: ignore"
@@ -45,78 +44,6 @@ RULES = frozenset(
 DECORATOR_LISTS = frozenset({"decorators", "method_decorators"})  # Flask's class-based views
 ROUTES = frozenset({"path", "re_path", "url"})  # Django's urls.py
 METHODS = frozenset("get post put patch delete options head api_route route websocket".split())  # @app.get("/")
-SKIPPED_FOLDERS = frozenset(
-    """tests test testing migrations alembic node_modules site-packages venv .venv env .git
-    __pycache__ build dist docs""".split()
-)
-
-Edit = tuple[int, int, str]  # replace the bytes from start to end with this text
-Node = ast.expr | ast.stmt | ast.keyword | ast.arg
-
-
-@dataclass(frozen=True)
-class Settings:
-    callers: frozenset[str] = frozenset()  # more parameter names that mean "the caller"
-    guards: frozenset[str] = frozenset()  # more decorators, mixins and dependencies that are checks
-
-
-@dataclass(frozen=True)
-class Check:
-    id: str
-    kind: str
-    file: str
-    line: int
-    function: str
-    code: str
-    edits: tuple[Edit, ...] = field(repr=False)
-
-    @property
-    def key(self) -> tuple[str, str, str, str]:
-        """Identifies the check even after lines move or other checks are added."""
-        return (self.file, self.function, self.kind, self.code)
-
-
-class Source:
-    """Source text addressed by syntax-tree positions, which count UTF-8 bytes."""
-
-    def __init__(self, text: str):
-        self.data = text.encode()
-        self.lines = [0] + [i + 1 for i, byte in enumerate(self.data) if byte == 10]
-
-    def start(self, node: Node) -> int:
-        return self.lines[node.lineno - 1] + node.col_offset
-
-    def end(self, node: Node) -> int:
-        assert node.end_lineno is not None and node.end_col_offset is not None
-        return self.lines[node.end_lineno - 1] + node.end_col_offset
-
-    def text(self, node: Node) -> str:
-        return self.data[self.start(node) : self.end(node)].decode()
-
-    def line(self, number: int) -> str:
-        return self.data[self.lines[number - 1] :].split(b"\n", 1)[0].decode()
-
-    def whole_lines(self, node: ast.expr | ast.stmt) -> Edit:
-        last = node.end_lineno or node.lineno
-        end = self.lines[last] if last < len(self.lines) else len(self.data)
-        return (self.lines[node.lineno - 1], end, "")
-
-    def without(self, item: Node, group: ast.expr | None = None, end: int = 0) -> Edit:
-        """Remove one item from a comma-separated list, with the comma after it."""
-        if isinstance(group, ast.Tuple):  # (A,) must become () and (A, B) must become (B,)
-            rest = [self.text(e) for e in group.elts if e is not item]
-            return (self.start(group), self.end(group), f"({', '.join(rest)}{',' * (len(rest) == 1)})")
-        end = end or self.end(item)
-        after = self.data[end:].lstrip()
-        if after.startswith(b","):
-            end = len(self.data) - len(after[1:].lstrip(b" "))
-        return (self.start(item), end, "")
-
-    def edited(self, edits: Sequence[Edit]) -> str:
-        data = self.data
-        for start, end, text in sorted(edits, reverse=True):
-            data = data[:start] + text.encode() + data[end:]
-        return data.decode()
 
 
 @dataclass
@@ -494,53 +421,3 @@ def _only_exists(test: ast.expr) -> bool:
     elif isinstance(test, ast.Compare) and isinstance(test.comparators[0], ast.Constant):
         test = test.left
     return isinstance(test, ast.Name) and "current" not in test.id
-
-
-# --- Whole projects ----------------------------------------------------------
-
-
-def python_files(paths: Sequence[Path], root: Path) -> Iterator[tuple[Path, str]]:
-    """Application files, with their path relative to the project. Tests are left out."""
-    for path in paths:
-        for file in sorted(path.rglob("*.py")) if path.is_dir() else [path]:
-            name = file.resolve().relative_to(root).as_posix()
-            if is_application_file(name):
-                yield file, name
-
-
-def is_application_file(name: str) -> bool:
-    *folders, file = name.split("/")
-    is_test = file.startswith("test_") or file.endswith("_test.py") or file in ("conftest.py", "tests.py", "setup.py")
-    return not is_test and not SKIPPED_FOLDERS.intersection(folders)
-
-
-@dataclass
-class Inventory:
-    """The access checks of a whole application."""
-
-    checks: list[Check] = field(default_factory=list)
-    places: set[tuple[str, str]] = field(default_factory=set)  # every file and function
-    unreadable: dict[str, str] = field(default_factory=dict)  # file: why
-
-    def read(self, name: str, data: bytes, settings: Settings) -> None:
-        try:
-            rewriter = Rewriter(decode_source(data), name, settings)
-            rewriter.rewrite()
-        except (SyntaxError, UnicodeDecodeError) as problem:
-            self.unreadable[name] = str(problem)
-        else:
-            self.checks += rewriter.checks
-            self.places |= {(name, place) for place in rewriter.places}
-
-
-def checks_in(text: str, name: str, settings: Settings = Settings()) -> list[Check]:
-    rewriter = Rewriter(text, name, settings)
-    rewriter.rewrite()
-    return rewriter.checks
-
-
-def find_checks(paths: Sequence[Path], root: Path, settings: Settings = Settings()) -> Inventory:
-    found = Inventory()
-    for file, name in python_files(paths, root):
-        found.read(name, file.read_bytes(), settings)
-    return found

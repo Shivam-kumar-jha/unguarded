@@ -20,8 +20,8 @@ from pathlib import Path
 
 from evaluate import HERE, PROJECTS, download
 
+from unguarded.inventory import find_checks, python_files
 from unguarded.refusals import DENIED, refusal
-from unguarded.rewrite import find_checks, python_files
 
 
 def refusals(tree: ast.Module, lines: set[int]) -> Counter[str]:

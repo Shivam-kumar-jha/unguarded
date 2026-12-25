@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 from conftest import Folder
 
-from unguarded.rewrite import find_checks
+from unguarded.inventory import find_checks
 
 HERE = Path(__file__).parent
 CAUGHT, MISSED, NEVER_RUN = "caught", "missed", "never run"

@@ -14,7 +14,8 @@ from hypothesis import assume, given, settings
 from hypothesis import strategies as st
 
 from unguarded import switch
-from unguarded.rewrite import Rewriter, Settings, Source
+from unguarded.rewrite import Rewriter
+from unguarded.source import Settings, Source
 
 # note() writes to a log, so an extra or missing evaluation is noticed too.
 questions = st.sampled_from(
