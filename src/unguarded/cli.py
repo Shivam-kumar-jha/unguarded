@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import tomllib
 from collections import Counter
@@ -17,7 +18,7 @@ from .page import to_html
 from .patch import diff
 from .report import GAPS, count, describe, place, save_known, split_known, summary, to_json, to_sarif
 from .rewrite import Inventory, Settings, find_checks
-from .run import NEVER_RUN, UNCLEAR, CannotRun, Project, Report, Verdict
+from .run import CAUGHT, MISSED, NEVER_RUN, UNCLEAR, CannotRun, Project, Report, Verdict
 
 EXAMPLES = """
 examples:
@@ -29,6 +30,9 @@ examples:
 
 exit code: 0 all good, 1 something to look at, 2 it could not run
 """
+
+
+COLOURS = {CAUGHT: 32, MISSED: 31, NEVER_RUN: 31, UNCLEAR: 33}
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -99,6 +103,12 @@ def _config(root: Path) -> dict[str, Any]:
     return dict(found)
 
 
+def _coloured(text: str, status: str) -> str:
+    if not sys.stdout.isatty() or "NO_COLOR" in os.environ:
+        return text
+    return text.replace(status, f"\033[{COLOURS[status]}m{status}\033[0m", 1)
+
+
 def _fail(message: str) -> int:
     print(message, file=sys.stderr)
     return 2
@@ -151,6 +161,8 @@ def _test(options: argparse.Namespace, project: Project) -> int:
     if not checks:
         return _fail("No access checks found. `unguarded list` shows what it recognises.")
     live = sys.stderr.isatty()
+    if live:
+        print("Running your tests twice, to see that they pass and which checks they reach.", file=sys.stderr)
     finished = 0
 
     def started(report: Report) -> None:
@@ -184,7 +196,7 @@ def _test(options: argparse.Namespace, project: Project) -> int:
         gaps, closed = split_known(gaps, options.known)
     shown = report.verdicts if options.all else [*gaps, *report.having(UNCLEAR)]
     if shown:
-        print("\n" + "\n\n".join(describe(v) for v in shown))
+        print("\n" + "\n\n".join(_coloured(describe(v), v.status) for v in shown))
     print(f"\n{summary(report)} ({report.seconds:.0f} seconds)")
     if options.known:
         better = f" {count(closed, 'known gap')} {'is' if closed == 1 else 'are'} closed." if closed else ""

@@ -9,18 +9,20 @@ import re
 GUARD_WORDS = frozenset(
     """login auth authed authenticate authenticated authentication authorize authorized authorise
     authorised authorization authorisation permission permissions perm perms role roles admin admins
-    superuser staff owner owners scope scopes access acl jwt token member members team""".split()
+    superuser staff owner owners scope scopes access acl jwt token member members team sudo verified
+    visibility""".split()
 )
 # Words that turn a name into a demand: login_required, admins_only, require_role.
 DEMAND_WORDS = frozenset(
     """required require requires only check verify ensure need needs must protected accepted
     authenticate authorize authorise restrict restricted has""".split()
 )
-# Names that lift a check instead: login_not_required, auth_exempt.
-EXEMPT_WORDS = frozenset("exempt optional not anonymous public skip without no disable".split())
+# Names that lift a check instead, like login_not_required, or ask about something else, like
+# require_team_mode, which is a setting of the whole application.
+EXEMPT_WORDS = frozenset("exempt optional not anonymous public skip without no disable mode".split())
 
 # Real checks whose names don't follow the pattern, and names that only look like checks.
-KNOWN_GUARDS = frozenset({"user_passes_test", "UserPassesTestMixin"})
+KNOWN_GUARDS = frozenset({"user_passes_test", "UserPassesTestMixin", "require_sudo_mode"})
 CALLBACKS = frozenset({"verify_token", "verify_password"})  # Flask-HTTPAuth registers a function with these
 
 

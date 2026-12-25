@@ -23,7 +23,7 @@ from pathlib import Path
 
 from .callers import PEOPLE, Callers, FunctionNode, is_current
 from .names import GUARD_WORDS, is_guard, is_guard_dependency, last_name, words
-from .refusals import DENIED, FAILED, refusal
+from .refusals import DENIED, FAILED, leaves, refusal
 
 RUNTIME = "__ug__"
 IGNORE = "unguarded: ignore"
@@ -191,22 +191,31 @@ class Rewriter(ast.NodeTransformer):
 
     def _mark(self, tree: ast.AST, rule: bool = False) -> None:
         """Decide which `if` statements refuse. This needs the statements around them."""
+        manners: set[ast.stmt] = set()  # inside a refusal, these only choose how to say no
         for parent in ast.walk(tree):
             for name in ("body", "orelse", "finalbody"):
                 block = getattr(parent, name, None)
                 if not isinstance(block, list):
                     continue
                 for i, stmt in enumerate(block):
-                    if not isinstance(stmt, ast.If):
+                    if not isinstance(stmt, ast.If) or stmt in manners:
                         continue
                     is_elif = name == "orelse" and isinstance(parent, ast.If) and stmt.col_offset == parent.col_offset
                     alone = len(block) == 1
-                    otherwise = stmt.orelse or (block[i + 1 : i + 2] if _leaves(stmt.body) else [])
-                    if strength := refusal(stmt.body, rule):
+                    here = refusal(stmt.body, rule)
+                    others = stmt.orelse or (block[i + 1 : i + 2] if leaves(stmt.body, rule) else [])
+                    otherwise = refusal(others, rule)
+                    if here or otherwise:
+                        manners |= {
+                            n for s in (stmt.body if here else others) for n in ast.walk(s) if isinstance(n, ast.If)
+                        }
+                    if here and otherwise:
+                        continue
+                    if here:
                         removable = not stmt.orelse and not is_elif
-                        self.refusals[stmt] = _Refusal(True, strength, removable, alone)
-                    elif strength := refusal(otherwise, rule):
-                        self.refusals[stmt] = _Refusal(False, strength, False, alone)
+                        self.refusals[stmt] = _Refusal(True, here, removable, alone)
+                    elif otherwise:
+                        self.refusals[stmt] = _Refusal(False, otherwise, False, alone)
 
     def visit_If(self, node: ast.If) -> ast.AST:
         found = self.refusals.get(node)
@@ -220,8 +229,8 @@ class Rewriter(ast.NodeTransformer):
 
     def _condition(self, node: ast.If, found: _Refusal) -> ast.expr | None:
         test = node.test
-        if isinstance(test, ast.Constant):
-            return None  # `if True:` asks nothing
+        if isinstance(test, ast.Constant) or _only_settings(test):
+            return None  # the same for everybody, whoever is asking
         off = not found.when_true  # the answer that turns nobody away
 
         # `if not item or item.owner_id != me.id: raise 404` is two questions in one.
@@ -471,8 +480,11 @@ def _names_a_role(arguments: Sequence[ast.expr]) -> bool:
     return any(words(str(text)) & GUARD_WORDS for text in texts)
 
 
-def _leaves(body: list[ast.stmt]) -> bool:
-    return bool(body) and isinstance(body[-1], ast.Return | ast.Raise | ast.Continue)
+def _only_settings(test: ast.expr) -> bool:
+    """`not settings.SIGNUP_OPEN`, `get_config("shares") is False`: a feature that is on or off for all"""
+    called = {id(n.func) for n in ast.walk(test) if isinstance(n, ast.Call) and last_name(n.func) in ("bool", "int")}
+    names = {n.id for n in ast.walk(test) if isinstance(n, ast.Name) and id(n) not in called}
+    return bool(names) and names <= {"settings", "config", "get_config"}
 
 
 def _only_exists(test: ast.expr) -> bool:

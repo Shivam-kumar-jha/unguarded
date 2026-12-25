@@ -9,7 +9,7 @@ with `git apply`, run the project's whole test suite with plain pytest, and put 
 The two answers have to agree. Needs git and uv; some projects need a database as well.
 
 An answer found by hand does not depend on the tool, only on what was deleted. So it is kept
-in the results, and used again when the same deletion comes up in a later run.
+in results/by_hand.json, and used again when the same deletion comes up in a later run.
 """
 
 from __future__ import annotations
@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).resolve().parent
+BY_HAND = HERE / "results" / "by_hand.json"
 PROJECTS: dict[str, dict[str, Any]] = tomllib.loads((HERE / "projects.toml").read_text(encoding="utf-8"))
 
 
@@ -38,17 +39,21 @@ def run(command: list[Any], folder: Path, env: dict[str, str], check: bool = Tru
     return done
 
 
+def download(project: dict[str, Any], code: Path) -> None:
+    if not code.exists():
+        code.mkdir(parents=True)
+        run(["git", "init", "-q"], code, dict(os.environ))
+        run(["git", "fetch", "-q", "--depth", "1", project["repository"], project["commit"]], code, dict(os.environ))
+        run(["git", "checkout", "-q", "FETCH_HEAD"], code, dict(os.environ))
+
+
 def prepare(name: str, project: dict[str, Any], work: Path) -> tuple[Path, dict[str, str]]:
     """Get the code and an environment to run it in. Both are kept for next time."""
     code, venv = work / name / "code", work / name / "venv"
     folder = code / project.get("folder", ".")
     env = {k: v for k, v in os.environ.items() if k != "VIRTUAL_ENV"} | {"TZ": "UTC"} | project.get("env", {})
     env |= {"PATH": f"{venv / 'bin'}{os.pathsep}{env['PATH']}", "PYTHONPATH": str(HERE / "settings")}
-    if not code.exists():
-        code.mkdir(parents=True)
-        run(["git", "init", "-q"], code, env)
-        run(["git", "fetch", "-q", "--depth", "1", project["repository"], project["commit"]], code, env)
-        run(["git", "checkout", "-q", "FETCH_HEAD"], code, env)
+    download(project, code)
     if not venv.exists():
         run(["uv", "venv", "-q", "--python", project["python"], venv], work, env)
         run(["uv", "pip", "install", "-q", "--python", venv, *project["install"]], folder, env)
@@ -78,12 +83,12 @@ def evaluate(name: str, project: dict[str, Any], work: Path) -> None:
             chosen = random.Random(0).sample(checks, min(limit, len(checks)))
 
         by_hand: dict[str, bool] = {}
-        deletions = {}
+        known: dict[str, bool] = json.loads(BY_HAND.read_text(encoding="utf-8")) if BY_HAND.exists() else {}
         for check in chosen:
             text = run([*tool, "patch", check["id"], *sources], folder, env).stdout
-            deletions[check["id"]] = hashlib.sha256(text.encode()).hexdigest()[:16]
-            if (earlier := known(name).get(deletions[check["id"]])) is not None:
-                by_hand[check["id"]] = earlier
+            deletion = hashlib.sha256((project["commit"] + text).encode()).hexdigest()[:20]
+            if deletion in known:
+                by_hand[check["id"]] = known[deletion]
                 continue
             patch.write_text(text, encoding="utf-8")
             run(["git", "apply", patch], folder, env)
@@ -92,6 +97,8 @@ def evaluate(name: str, project: dict[str, Any], work: Path) -> None:
                 by_hand[check["id"]] = run(pytest, folder, env, check=False).returncode != 0
             finally:
                 run(["git", "checkout", "-q", "--", check["file"]], folder, env)
+            known[deletion] = by_hand[check["id"]]
+            BY_HAND.write_text(json.dumps(known, indent=0, sort_keys=True) + "\n", encoding="utf-8")
             print(f"  by hand: {'a test fails' if by_hand[check['id']] else 'all pass':12} {check['id']}", flush=True)
         for check in chosen:
             if check["status"] != "unclear" and by_hand[check["id"]] != (check["status"] == "caught"):
@@ -104,19 +111,12 @@ def evaluate(name: str, project: dict[str, Any], work: Path) -> None:
         "seconds": found["seconds"],
         "checks": [
             {key: check[key] for key in ("id", "line", "code", "status")}
-            | {"tests": len(check["tests"]), "deletion": deletions.get(check["id"])}
-            | {"a_test_failed_by_hand": by_hand.get(check["id"])}
+            | {"tests": len(check["tests"]), "a_test_failed_by_hand": by_hand.get(check["id"])}
             for check in checks
         ],
     }
     path = HERE / "results" / f"{name}.json"
     path.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-
-
-def known(name: str) -> dict[str, bool]:
-    path = HERE / "results" / f"{name}.json"
-    checks = json.loads(path.read_text(encoding="utf-8"))["checks"] if path.exists() else []
-    return {c["deletion"]: c["a_test_failed_by_hand"] for c in checks if c["a_test_failed_by_hand"] is not None}
 
 
 def table() -> str:
@@ -142,7 +142,8 @@ def table() -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("names", nargs="*", metavar="NAME", help=", ".join(PROJECTS))
+    runnable = [name for name, project in PROJECTS.items() if "python" in project]
+    parser.add_argument("names", nargs="*", metavar="NAME", help=", ".join(runnable))
     parser.add_argument("--work", type=Path, default=HERE / "projects", help="where the projects are downloaded to")
     parser.add_argument("--table", action="store_true", help="print the stored results as a table")
     options = parser.parse_args()

@@ -40,9 +40,21 @@ def _in_statement(stmt: ast.stmt, rule: bool) -> str | None:
         if isinstance(value, ast.Tuple):  # Flask: return "no", 403
             return _from_code(next(filter(None, map(_code, value.elts)), None))
         return _classify(value)
-    if isinstance(stmt, ast.If) and stmt.orelse:  # refuses only if both sides do
-        return refusal(stmt.body, rule) and refusal(stmt.orelse, rule)
+    if isinstance(stmt, ast.If):
+        # Nobody gets past this: 403 for a program, say, and off to the registration page for a person.
+        here, otherwise = refusal(stmt.body, rule), refusal(stmt.orelse, rule)
+        if (here or _redirects(stmt.body)) and (otherwise or _redirects(stmt.orelse)):
+            return here or otherwise
     return None
+
+
+def leaves(body: list[ast.stmt], rule: bool = False) -> bool:
+    """Does the function end here?"""
+    return bool(body) and (isinstance(body[-1], ast.Return | ast.Raise | ast.Continue) or bool(refusal(body, rule)))
+
+
+def _redirects(body: list[ast.stmt]) -> bool:
+    return bool(body) and isinstance(body[-1], ast.Return) and last_name(body[-1].value) in REDIRECTS
 
 
 def _classify(node: ast.expr | None, refusing: frozenset[str] = REFUSAL_WORDS) -> str | None:

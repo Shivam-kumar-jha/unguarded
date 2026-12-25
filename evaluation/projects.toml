@@ -50,4 +50,36 @@ install = ["-r", "pyproject.toml", "pytest", "pytest-django", "pytest-xdist", "p
 setup = ["mkdir -p data"]
 sources = ["bookmarks"]
 pytest = ["bookmarks/tests", "--ignore=bookmarks/tests/test_http_client.py"] # needs cryptography, not built for 3.15 yet
-by_hand = 12 # each takes five minutes
+by_hand = 8 # each takes up to five minutes
+
+# The rest are only read by survey.py. Their tests are not run.
+
+[CTFd]
+framework = "Flask"
+repository = "https://github.com/CTFd/CTFd"
+commit = "3d2add7268057276f226e0648bf22bd08fc416a9"
+sources = ["CTFd"]
+
+[babybuddy]
+framework = "Django"
+repository = "https://github.com/babybuddy/babybuddy"
+commit = "6381dcef32ae1998d61ce6640b80c811ceb03e0a"
+sources = ["."]
+
+[wger]
+framework = "Django REST"
+repository = "https://github.com/wger-project/wger"
+commit = "d4ce46b9e8ea22bddc4173e06c246b31abed52c3"
+sources = ["wger"]
+
+[mealie]
+framework = "FastAPI"
+repository = "https://github.com/mealie-recipes/mealie"
+commit = "04a9ff759ed003ecd2c92745fce8c7066c8d6fb7"
+sources = ["mealie"]
+
+[ihatemoney]
+framework = "Flask"
+repository = "https://github.com/spiral-project/ihatemoney"
+commit = "ebe09497bc4c202ffcfae93b51263a8e70f1c77c"
+sources = ["ihatemoney"]

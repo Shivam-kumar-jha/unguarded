@@ -1,0 +1,51 @@
+Findings in the ten projects of projects.toml that are not about who is asking.
+survey.py counts them. If you think that one of them is wrong, or that one is missing, tell me.
+
+A limit, a lock or a state that is the same for everybody:
+    CTFd CTFd/api/v1/challenges.py::ChallengeAttempt.post::check#2
+    CTFd CTFd/api/v1/challenges.py::ChallengeAttempt.post::check#4
+    CTFd CTFd/api/v1/challenges.py::ChallengeAttempt.post::check#7
+    CTFd CTFd/api/v1/teams.py::TeamPrivate.delete::check
+    CTFd CTFd/api/v1/teams.py::TeamPrivate.delete::check#3
+    CTFd CTFd/api/v1/unlocks.py::UnlockList.post::check#4
+    CTFd CTFd/auth.py::register::check
+    CTFd CTFd/teams.py::invite::check#2
+    CTFd CTFd/teams.py::new::check
+    CTFd CTFd/utils/decorators/__init__.py::during_ctf_time_only.during_ctf_time_only_wrapper::check
+    CTFd CTFd/utils/decorators/__init__.py::during_ctf_time_only.during_ctf_time_only_wrapper::check#2
+    CTFd CTFd/utils/initialization/__init__.py::init_request_processors.needs_setup::check
+    CTFd CTFd/utils/initialization/__init__.py::init_request_processors.tracker::check
+    CTFd CTFd/views.py::files::check
+    healthchecks hc/api/views.py::create_check::check
+    wger wger/core/views/weight_units.py::UnitDeleteView.dispatch::check
+    wger wger/exercises/api/views.py::ExerciseVideoViewSet.check_permissions::check
+    wger wger/measurements/api/views.py::CategoryViewSet.perform_destroy::check
+    wger wger/measurements/api/views.py::MeasurementViewSet.perform_destroy::check
+
+Another kind of error that is answered with 401 or 403:
+    CTFd CTFd/git.py::git_session::check
+    CTFd CTFd/teams.py::invite::check
+    CTFd CTFd/teams.py::join::check
+    CTFd CTFd/teams.py::new::check#2
+    CTFd CTFd/utils/git/github.py::GitHubProvider.get_user::check
+    CTFd CTFd/utils/git/gitlab.py::GitLabProvider.get_user::check
+    CTFd CTFd/views.py::integrations::check#2
+    babybuddy babybuddy/views.py::csrf_failure::check
+    mealie mealie/routes/recipe/recipe_crud_routes.py::RecipeController.handle_exceptions::check
+
+A query about some other user, not about whoever is asking:
+    CTFd CTFd/schemas/teams.py::TeamSchema.validate_fields::filter
+    CTFd CTFd/schemas/teams.py::TeamSchema.validate_fields::filter#2
+    CTFd CTFd/schemas/users.py::UserSchema.validate_fields::filter
+    CTFd CTFd/schemas/users.py::UserSchema.validate_fields::filter#2
+    healthchecks hc/accounts/management/commands/senddeletionscheduled.py::Command.members::filter
+    healthchecks hc/accounts/models.py::Project.invite::filter
+    wger wger/gym/helpers.py::get_user_last_activity::filter
+    wger wger/gym/helpers.py::get_user_last_activity::filter#2
+    wger wger/manager/generators.py::generate_workout_diary::filter
+    wger wger/manager/generators.py::generate_workout_diary::filter#2
+    wger wger/measurements/generators.py::generate_measurements::filter
+    wger wger/measurements/models/measurement.py::Measurement.body_weight_for::filter
+    wger wger/trophies/services/trophy.py::TrophyService.evaluate_trophy::filter
+    mealie mealie/repos/repository_users.py::RepositoryUsers._reassign_recipes::filter
+    mealie mealie/repos/repository_users.py::RepositoryUsers._reassign_recipes::filter#2

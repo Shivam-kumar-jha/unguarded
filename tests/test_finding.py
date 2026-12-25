@@ -72,6 +72,53 @@ FOUND = {
         """,
         [("check", "if user.is_admin")],
     ),
+    "different ways to say no": (
+        """
+        def registered_only(view, request):
+            if authed():
+                return view()
+            else:
+                if request.is_json:
+                    abort(403)
+                else:
+                    return redirect(url_for("auth.register"))
+        """,
+        [("check", "if authed()")],
+    ),
+    "a refusal inside a page": (
+        """
+        def setup(state, name):
+            if is_admin():
+                if state:
+                    return render(name)
+                else:
+                    abort(404)
+            else:
+                abort(403)
+        """,
+        [("check", "if is_admin()")],
+    ),
+    "a condition inside a condition": (
+        """
+        def page(request, note):
+            if not request.user.is_staff:
+                if note.owner != request.user:
+                    raise PermissionDenied
+                note.views += 1
+            return note
+        """,
+        [("check", "if note.owner != request.user")],
+    ),
+    "one no after another": (
+        """
+        def page(user):
+            if user is None:
+                raise HTTPException(401)
+            if not user.is_admin:
+                raise HTTPException(403)
+        """,
+        [("check", "if user is None"), ("check", "if not user.is_admin")],
+    ),
     "a blocked account": (
         """
         def login(form):
@@ -313,6 +360,29 @@ IGNORED = {
         class User(Model):
             def is_following(self, user):
                 return self.following.filter(followers.c.followed_id == user.id)
+        """,
+    "two ways to say no": """
+        def refuse(request):
+            if request.is_json:
+                abort(403)
+            return redirect(url_for("auth.login"))
+
+        def refuse_again(user):
+            if user is None:
+                raise HTTPException(401)
+            else:
+                raise HTTPException(403)
+        """,
+    "a feature that is off for everybody": """
+        def upload(request):
+            if settings.UPLOADS_DISABLED:
+                return HttpResponseForbidden()
+            if bool(get_config("uploads", default=True)) is False:
+                abort(403)
+        """,
+    "a setting of the whole application": """
+        @require_team_mode
+        def teams(): ...
         """,
     "a server error": """
         def page(user):
