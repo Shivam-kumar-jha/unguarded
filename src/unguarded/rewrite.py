@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 from importlib.util import decode_source
 from pathlib import Path
 
-from .callers import PEOPLE, Callers, FunctionNode
+from .callers import PEOPLE, Callers, FunctionNode, is_current
 from .names import GUARD_WORDS, is_guard, is_guard_dependency, last_name, words
 from .refusals import DENIED, FAILED, refusal
 
@@ -44,12 +44,14 @@ RULES = frozenset(
 )
 DECORATOR_LISTS = frozenset({"decorators", "method_decorators"})  # Flask's class-based views
 ROUTES = frozenset({"path", "re_path", "url"})  # Django's urls.py
+METHODS = frozenset("get post put patch delete options head api_route route websocket".split())  # @app.get("/")
 SKIPPED_FOLDERS = frozenset(
     """tests test testing migrations alembic node_modules site-packages venv .venv env .git
     __pycache__ build dist docs""".split()
 )
 
 Edit = tuple[int, int, str]  # replace the bytes from start to end with this text
+Node = ast.expr | ast.stmt | ast.keyword | ast.arg
 
 
 @dataclass(frozen=True)
@@ -81,14 +83,14 @@ class Source:
         self.data = text.encode()
         self.lines = [0] + [i + 1 for i, byte in enumerate(self.data) if byte == 10]
 
-    def start(self, node: ast.expr | ast.stmt | ast.keyword) -> int:
+    def start(self, node: Node) -> int:
         return self.lines[node.lineno - 1] + node.col_offset
 
-    def end(self, node: ast.expr | ast.stmt | ast.keyword) -> int:
+    def end(self, node: Node) -> int:
         assert node.end_lineno is not None and node.end_col_offset is not None
         return self.lines[node.end_lineno - 1] + node.end_col_offset
 
-    def text(self, node: ast.expr | ast.stmt | ast.keyword) -> str:
+    def text(self, node: Node) -> str:
         return self.data[self.start(node) : self.end(node)].decode()
 
     def line(self, number: int) -> str:
@@ -99,12 +101,12 @@ class Source:
         end = self.lines[last] if last < len(self.lines) else len(self.data)
         return (self.lines[node.lineno - 1], end, "")
 
-    def without(self, item: ast.expr | ast.keyword, group: ast.expr | None = None) -> Edit:
+    def without(self, item: Node, group: ast.expr | None = None, end: int = 0) -> Edit:
         """Remove one item from a comma-separated list, with the comma after it."""
         if isinstance(group, ast.Tuple):  # (A,) must become () and (A, B) must become (B,)
             rest = [self.text(e) for e in group.elts if e is not item]
             return (self.start(group), self.end(group), f"({', '.join(rest)}{',' * (len(rest) == 1)})")
-        end = self.end(item)
+        end = end or self.end(item)
         after = self.data[end:].lstrip()
         if after.startswith(b","):
             end = len(self.data) - len(after[1:].lstrip(b" "))
@@ -157,7 +159,7 @@ class Rewriter(ast.NodeTransformer):
 
     # --- Recording a check ---------------------------------------------------
 
-    def _add(self, kind: str, node: ast.expr | ast.stmt | ast.keyword, code: str, edit: Edit) -> str | None:
+    def _add(self, kind: str, node: Node, code: str, edit: Edit) -> str | None:
         if IGNORE in self.source.line(node.lineno):
             return None
         function = ".".join(self.scope) or "<module>"
@@ -262,6 +264,7 @@ class Rewriter(ast.NodeTransformer):
     def visit_FunctionDef(self, node: FunctionNode) -> ast.AST:
         self._enter(node.name)
         node.decorator_list = [self._decorator(d) for d in node.decorator_list]
+        self._guard_parameters(node)
         node.args = self.visit(node.args)
         before = self.callers, self.rule
         self.callers, self.rule = self.callers.inside(node), node.name in RULES
@@ -350,12 +353,50 @@ class Rewriter(ast.NodeTransformer):
         """FastAPI: dependencies=[Depends(require_admin)]"""
         if isinstance(group, ast.List | ast.Tuple):
             for i, item in enumerate(group.elts):
-                if last_name(item) not in ("Depends", "Security") or not isinstance(item, ast.Call) or not item.args:
-                    continue
-                name = last_name(item.args[0])
-                if last_name(item) == "Security" or is_guard_dependency(name, self.settings.guards):
+                if self._is_guard_dependency(item):
                     if check := self._add("dependency", item, self.source.text(item), self.source.without(item, group)):
                         group.elts[i] = self._spread("dependency", check, item)
+
+    def _guard_parameters(self, node: FunctionNode) -> None:
+        """FastAPI: def users(admin=Depends(require_admin)), when `admin` is never used.
+
+        Then it is there only to keep others out, and the route would work without it.
+        """
+        args, body = node.args, ast.Module(node.body, [])
+        used = {n.id for n in ast.walk(body) if isinstance(n, ast.Name)}
+        is_route = any(isinstance(d, ast.Call) and last_name(d) in METHODS for d in node.decorator_list)
+        plain = args.posonlyargs + args.args
+        defaults: list[ast.expr | None] = [*[None] * (len(plain) - len(args.defaults)), *args.defaults]
+        for i, (arg, default) in enumerate(zip(plain + args.kwonlyargs, defaults + args.kw_defaults, strict=True)):
+            if arg.arg in used:
+                continue
+            start, end = self.source.start(arg), self.source.end(default or arg)
+            edit = (start, end, "_: int = 0") if args.kwonlyargs == [arg] else self.source.without(arg, end=end)
+            code = self.source.data[start:end].decode()
+            hint = arg.annotation
+            if default and self._is_guard_dependency(default, hint):
+                if check := self._add("dependency", arg, code, edit):
+                    switched = ast.copy_location(self._call("parameter", check, default), default)
+                    if i < len(plain):
+                        args.defaults[i - len(plain)] = switched
+                    else:
+                        args.kw_defaults[i - len(plain)] = switched
+            elif isinstance(hint, ast.Subscript) and last_name(hint.value) == "Annotated":
+                parts = hint.slice.elts if isinstance(hint.slice, ast.Tuple) else []
+                for j, part in enumerate(parts):
+                    if self._is_guard_dependency(part, parts[0]):
+                        if check := self._add("dependency", arg, code, edit):
+                            parts[j] = ast.copy_location(self._call("parameter", check, part), part)
+            elif is_route and hint and not default and is_current(last_name(hint)):
+                if check := self._add("dependency", arg, code, edit):  # CurrentUser = Annotated[User, Depends(...)]
+                    arg.annotation = ast.copy_location(self._call("parameter_type", check, hint), hint)
+
+    def _is_guard_dependency(self, node: ast.expr, hint: ast.expr | None = None) -> bool:
+        """Depends(require_admin), Security(...), and Depends() next to the type AdminUser"""
+        if not isinstance(node, ast.Call) or last_name(node) not in ("Depends", "Security"):
+            return False
+        name = last_name(node.args[0] if node.args else hint)
+        return bool(name) and (last_name(node) == "Security" or is_guard_dependency(name, self.settings.guards))
 
     def _wrapped_view(self, view: ast.expr) -> None:
         """Django: path("edit/", login_required(EditView.as_view()))"""

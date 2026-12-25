@@ -30,6 +30,17 @@ PROJECTS = {
         "list_users::dependency": CAUGHT,
         "delete_all_notes::dependency": MISSED,  # only ever called as an admin
     }),
+    "fastapi parameters": (HERE / "projects/fastapi_admin", ["admin.py"], {
+        "get_current_user::check": CAUGHT,
+        "get_current_user::check#2": CAUGHT,
+        "get_admin::check": CAUGHT,
+        "news::dependency": CAUGHT,
+        "help_page::dependency": MISSED,  # no stranger asks for help
+        "users::dependency": CAUGHT,
+        "delete_users::dependency": MISSED,  # only ever called as an admin
+        "logs::dependency": CAUGHT,
+        "write::dependency": CAUGHT,
+    }),
     "flask": (HERE / "projects/flask_shop", ["shop.py"], {
         "login_required.wrapped::check": CAUGHT,
         "owner_only.wrapped::check": CAUGHT,

@@ -57,7 +57,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/projects/*" = ["RUF012"] # that is how Flask and Django REST want these lists
+"tests/projects/*" = ["B008", "RUF012"] # that is how FastAPI, Flask and Django REST want it
 
 [tool.mypy]
 strict = true

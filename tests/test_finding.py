@@ -193,6 +193,27 @@ FOUND = {
         """,
         [("dependency", "Depends(get_current_superuser)"), ("dependency", 'Security(check, scopes=["admin"])')],
     ),
+    "fastapi parameters that nothing uses": (
+        """
+        @router.get("/")
+        def users(limit: int, admin: User = Depends(require_admin), db=Depends(get_db)):
+            return db.users(limit)
+
+        def stats(_: Annotated[User, Depends(get_current_user)], db: Session): ...
+
+        @router.post("/")
+        async def add(*, _: CurrentUser): ...
+
+        def reset(user: AdminUser = Depends(), token=Security(verify, scopes=["admin"])): ...
+        """,
+        [
+            ("dependency", "admin: User = Depends(require_admin)"),
+            ("dependency", "_: Annotated[User, Depends(get_current_user)]"),
+            ("dependency", "_: CurrentUser"),
+            ("dependency", "user: AdminUser = Depends()"),
+            ("dependency", 'token=Security(verify, scopes=["admin"])'),
+        ],
+    ),
     "django rest": (
         """
         class Notes(ModelViewSet):
@@ -278,7 +299,15 @@ IGNORED = {
         """,
     "an ordinary dependency": """
         @router.get("/", dependencies=[Depends(rate_limit)])
-        def page(): ...
+        def page(db=Depends(get_db), size: Annotated[int, Query()] = 10): ...
+        """,
+    "a caller that the route needs": """
+        @router.get("/")
+        def me(user: CurrentUser, admin: User = Depends(get_admin)):
+            return user.name, admin.name
+        """,
+    "an ordinary function": """
+        def log(message, user: CurrentUser): ...
         """,
     "someone else, inside the user class": """
         class User(Model):

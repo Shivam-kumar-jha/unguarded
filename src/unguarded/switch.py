@@ -12,7 +12,7 @@ import functools
 import inspect
 from collections import defaultdict
 from collections.abc import Callable
-from typing import Any
+from typing import Annotated, Any
 
 off = ""
 watching = False
@@ -69,6 +69,41 @@ def dependency(check: str, original: Any) -> tuple[Any, ...]:
     from fastapi import Depends
 
     return (Depends(lambda: _arrive(check)), original)
+
+
+def parameter(check: str, original: Any) -> Any:
+    """FastAPI: `def users(admin=parameter(..., Depends(require_admin)))`"""
+    if check != off and not watching:
+        return original
+    from fastapi import Depends
+
+    return Depends(_nobody if check == off else _arrive_first(check, default=original))
+
+
+def parameter_type(check: str, original: Any) -> Any:
+    """FastAPI: `def users(_: parameter_type(..., CurrentUser))`, with CurrentUser = Annotated[...]"""
+    if check != off and not watching:
+        return original
+    from fastapi import Depends
+
+    return Annotated[Any, Depends(_nobody if check == off else _arrive_first(check, annotation=original))]
+
+
+def _nobody() -> None:
+    """Asks for nothing. The route never looks at the answer."""
+
+
+def _arrive_first(check: str, **original: Any) -> Callable[..., Any]:
+    """Note the arrival before the check can refuse. FastAPI works through parameters in order."""
+    from fastapi import Depends
+
+    def both(**values: Any) -> Any:
+        return values["value"]
+
+    first = inspect.Parameter("first", inspect.Parameter.KEYWORD_ONLY, default=Depends(lambda: _arrive(check)))
+    second = inspect.Parameter("value", inspect.Parameter.KEYWORD_ONLY, **original)
+    both.__signature__ = inspect.Signature([first, second])  # type: ignore[attr-defined]
+    return both
 
 
 def permission(check: str, original: Any) -> tuple[Any, ...]:

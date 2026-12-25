@@ -46,7 +46,7 @@ class Callers:
         for p in parameters:
             hints = [n for n in (p.annotation, defaults.get(p.arg)) if n]
             named = p.arg in PARAMETERS and not self.in_person
-            if named or any(_is_current(last_name(n)) for h in hints for n in ast.walk(h)):
+            if named or any(is_current(last_name(n)) for h in hints for n in ast.walk(h)):
                 inner.names.add(p.arg)
         for node in ast.walk(function):
             if isinstance(node, ast.Assign) and len(node.targets) == 1:
@@ -66,7 +66,7 @@ class Callers:
             holder = last_name(node.value)
             if (holder in CARRIERS and node.attr in PEOPLE) or (holder == "self" and node.attr == "user"):
                 return True
-        return isinstance(node, ast.Name | ast.Attribute | ast.Call) and _is_current(last_name(node))
+        return isinstance(node, ast.Name | ast.Attribute | ast.Call) and is_current(last_name(node))
 
     def is_caller(self, node: ast.expr) -> bool:
         """Is this expression the caller, or something read straight off them?"""
@@ -130,7 +130,7 @@ class Callers:
         )
 
 
-def _is_current(name: str) -> bool:
+def is_current(name: str) -> bool:
     """current_user, get_current_team, CurrentUser, get_jwt_identity"""
     w = words(name)
     return ("current" in w and bool(w & PEOPLE)) or {"jwt", "identity"} <= w
