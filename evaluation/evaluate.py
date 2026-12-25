@@ -1,0 +1,140 @@
+"""Run the tool on real projects at fixed commits, and check its answers the slow way.
+
+    python evaluation/evaluate.py flask-tutorial microblog-api
+    python evaluation/evaluate.py --table
+
+For every project in projects.toml: get the code, install it together with this copy of the
+tool, and run `unguarded test`. Then, for each access check, delete it from the source file
+with `git apply`, run the project's whole test suite with plain pytest, and put the file back.
+The two answers have to agree. Needs git and uv; some projects need a database as well.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import random
+import shlex
+import subprocess
+import tempfile
+import time
+import tomllib
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+HERE = Path(__file__).resolve().parent
+PROJECTS: dict[str, dict[str, Any]] = tomllib.loads((HERE / "projects.toml").read_text(encoding="utf-8"))
+
+
+def run(command: list[Any], folder: Path, env: dict[str, str], check: bool = True) -> subprocess.CompletedProcess[str]:
+    done = subprocess.run([str(c) for c in command], cwd=folder, env=env, capture_output=True, text=True)
+    if check and done.returncode:
+        raise SystemExit(f"{shlex.join(map(str, command))}\n{done.stdout[-3000:]}{done.stderr[-3000:]}")
+    return done
+
+
+def prepare(name: str, project: dict[str, Any], work: Path) -> tuple[Path, dict[str, str]]:
+    """Get the code and an environment to run it in. Both are kept for next time."""
+    code, venv = work / name / "code", work / name / "venv"
+    folder = code / project.get("folder", ".")
+    env = {k: v for k, v in os.environ.items() if k != "VIRTUAL_ENV"} | {"TZ": "UTC"} | project.get("env", {})
+    env |= {"PATH": f"{venv / 'bin'}{os.pathsep}{env['PATH']}", "PYTHONPATH": str(HERE / "settings")}
+    if not code.exists():
+        code.mkdir(parents=True)
+        run(["git", "init", "-q"], code, env)
+        run(["git", "fetch", "-q", "--depth", "1", project["repository"], project["commit"]], code, env)
+        run(["git", "checkout", "-q", "FETCH_HEAD"], code, env)
+    if not venv.exists():
+        run(["uv", "venv", "-q", "--python", project["python"], venv], work, env)
+        run(["uv", "pip", "install", "-q", "--python", venv, *project["install"]], folder, env)
+        for command in project.get("setup", []):
+            run(shlex.split(command), folder, env)
+    run(["uv", "pip", "install", "-q", "--python", venv, "--reinstall-package", "unguarded", HERE.parent], folder, env)
+    return folder, env
+
+
+def evaluate(name: str, project: dict[str, Any], work: Path) -> None:
+    folder, env = prepare(name, project, work)
+    if run(["git", "diff", "--stat"], folder, env).stdout:
+        raise SystemExit(f"{folder} has changes. Put it back first: git checkout .")
+    sources, arguments = project["sources"], project.get("pytest", [])
+    tool = ["python", "-m", "unguarded"]
+    pytest = ["python", "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", *arguments]
+    run(pytest, folder, env)  # everything has to pass before anything is changed
+
+    with tempfile.TemporaryDirectory() as temporary:
+        answer, patch = Path(temporary) / "result.json", Path(temporary) / "check.patch"
+        done = run([*tool, "test", *sources, "--json", answer, "--", *arguments], folder, env, check=False)
+        print(f"{name}: {done.stdout.strip().splitlines()[-1]}", flush=True)
+        found = json.loads(answer.read_text(encoding="utf-8"))
+        checks = found["checks"]
+        chosen = checks
+        if limit := project.get("by_hand"):  # a sample, where a full run would take many hours
+            chosen = random.Random(0).sample(checks, min(limit, len(checks)))
+
+        started = time.monotonic()
+        by_hand = {}
+        for check in chosen:
+            patch.write_text(run([*tool, "patch", check["id"], *sources], folder, env).stdout, encoding="utf-8")
+            run(["git", "apply", patch], folder, env)
+            assert run(["git", "diff", "--name-only"], folder, env).stdout, "the patch changed nothing"
+            try:
+                by_hand[check["id"]] = run(pytest, folder, env, check=False).returncode != 0
+            finally:
+                run(["git", "checkout", "-q", "--", check["file"]], folder, env)
+            agrees = by_hand[check["id"]] == (check["status"] == "caught")
+            print(f"  {'agrees ' if agrees else 'DIFFERS'} {check['status']:9} {check['id']}", flush=True)
+
+    result = {
+        **{key: project[key] for key in ("framework", "repository", "commit")},
+        "tool": found["tool"],
+        "tests": found["tests"],
+        "seconds": found["seconds"],
+        "seconds_by_hand": round(time.monotonic() - started),
+        "checks": [
+            {key: check[key] for key in ("id", "line", "code", "status")}
+            | {"tests": len(check["tests"]), "a_test_failed_by_hand": by_hand.get(check["id"])}
+            for check in checks
+        ],
+    }
+    path = HERE / "results" / f"{name}.json"
+    path.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def table() -> str:
+    """The results as Markdown, for the README."""
+    lines = [
+        "| Project | Framework | Tests | Access checks | Caught | Missed | Never run | Unclear | Same answer by hand |",
+        "| --- | --- | --: | --: | --: | --: | --: | --: | --: |",
+    ]
+    for name in PROJECTS:
+        path = HERE / "results" / f"{name}.json"
+        if not path.exists():
+            continue
+        result = json.loads(path.read_text(encoding="utf-8"))
+        checks = result["checks"]
+        counts = Counter(c["status"] for c in checks)
+        clear = [c for c in checks if c["a_test_failed_by_hand"] is not None and c["status"] != "unclear"]
+        same = sum(c["a_test_failed_by_hand"] == (c["status"] == "caught") for c in clear)
+        link = f"[{name}]({result['repository']}/tree/{result['commit']})"
+        numbers = [result["tests"], len(checks), *(counts[s] for s in ("caught", "missed", "never run", "unclear"))]
+        lines.append(f"| {link} | {result['framework']} | {' | '.join(map(str, numbers))} | {same} of {len(clear)} |")
+    return "\n".join(lines)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("names", nargs="*", metavar="NAME", help=", ".join(PROJECTS))
+    parser.add_argument("--work", type=Path, default=HERE / "projects", help="where the projects are downloaded to")
+    parser.add_argument("--table", action="store_true", help="print the stored results as a table")
+    options = parser.parse_args()
+    if options.table:
+        print(table())
+    for name in options.names:
+        evaluate(name, PROJECTS[name], options.work.resolve())
+
+
+if __name__ == "__main__":
+    main()

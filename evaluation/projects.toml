@@ -1,0 +1,53 @@
+# Real projects at fixed commits. `needs` is what has to be there before evaluate.py can run them.
+
+[flask-tutorial]
+framework = "Flask"
+repository = "https://github.com/pallets/flask"
+commit = "49943b5a94413a530761350f04e896f76e8d620e"
+folder = "examples/tutorial"
+python = "3.13"
+install = ["-e", ".[test]"]
+sources = ["flaskr"]
+
+[microblog-api]
+framework = "Flask"
+repository = "https://github.com/miguelgrinberg/microblog-api"
+commit = "e250d7115b47010ff0e7051d5868485fff4e32fb"
+python = "3.12"
+install = ["-r", "requirements.txt", "pytest"]
+sources = ["api"]
+
+[full-stack-fastapi-template]
+framework = "FastAPI"
+repository = "https://github.com/fastapi/full-stack-fastapi-template"
+commit = "7578e890e346fad139e34ce8900fd6b72ef7ccb1"
+folder = "backend"
+python = "3.14"
+install = ["-e", ".", "--group", "dev"]
+needs = "PostgreSQL on localhost:5432, user postgres, password changethis, an empty database called app"
+setup = ["alembic upgrade head", "python app/initial_data.py"]
+env = { FASTAPI_ENV = "development" }
+sources = ["app"]
+pytest = ["tests"]
+
+[healthchecks]
+framework = "Django"
+repository = "https://github.com/healthchecks/healthchecks"
+commit = "54c16e9243a4e43a695ca24b1d547f266aa7fe17"
+python = "3.13"
+install = ["-r", "requirements.txt", "pytest", "pytest-django"]
+needs = "the headers of libcurl, to build pycurl"
+env = { SECRET_KEY = "not-a-secret" }
+sources = ["hc"]
+pytest = ["--ds=healthchecks_for_pytest", "--nomigrations", "hc"]
+
+[linkding]
+framework = "Django REST"
+repository = "https://github.com/sissbruecker/linkding"
+commit = "33a9c58f57225a81d820ebd47bae653264fcbc59"
+python = "3.15"
+install = ["-e", ".", "pytest", "pytest-django", "pytest-xdist", "playwright", "django-debug-toolbar"]
+setup = ["mkdir -p data"]
+sources = ["bookmarks"]
+pytest = ["bookmarks/tests", "--ignore=bookmarks/tests/test_http_client.py"] # needs cryptography, not built for 3.15 yet
+by_hand = 12 # each takes five minutes
