@@ -43,6 +43,12 @@ unguarded test app.py
 
 Every line is tested, but nobody ever tried to edit a note that belongs to someone else.
 
+The same answers can be written as a web page. This is the
+[report for FastAPI's project template](https://shivam-kumar-jha.github.io/unguarded/full-stack-fastapi-template.html).
+There are [more](https://shivam-kumar-jha.github.io/unguarded/).
+
+<img src="docs/report.png" width="720" alt="A report that says: 9 of 18 access checks can be deleted and every test still passes. The first one, if not user.is_active, is struck out. 37 tests run through it, and without it they all still pass.">
+
 ## On your own project
 
 Install it in the same environment as your application, and tell it where your code is:
