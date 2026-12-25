@@ -4,7 +4,7 @@
  "commit": "49943b5a94413a530761350f04e896f76e8d620e",
  "tool": "unguarded 0.1.0",
  "tests": 24,
- "seconds": 5.1,
+ "seconds": 8.9,
  "checks": [
   {
    "id": "flaskr/auth.py::login_required.wrapped_view::check",

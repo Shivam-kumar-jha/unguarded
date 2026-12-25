@@ -4,7 +4,7 @@
  "commit": "7578e890e346fad139e34ce8900fd6b72ef7ccb1",
  "tool": "unguarded 0.1.0",
  "tests": 58,
- "seconds": 83.0,
+ "seconds": 164.0,
  "checks": [
   {
    "id": "app/api/deps.py::get_current_user::check",

@@ -4,7 +4,7 @@
  "commit": "54c16e9243a4e43a695ca24b1d547f266aa7fe17",
  "tool": "unguarded 0.1.0",
  "tests": 1806,
- "seconds": 389.0,
+ "seconds": 518.3,
  "checks": [
   {
    "id": "hc/accounts/management/commands/senddeletionscheduled.py::Command.members::filter",

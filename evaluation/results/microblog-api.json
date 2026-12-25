@@ -4,7 +4,7 @@
  "commit": "e250d7115b47010ff0e7051d5868485fff4e32fb",
  "tool": "unguarded 0.1.0",
  "tests": 44,
- "seconds": 73.9,
+ "seconds": 118.6,
  "checks": [
   {
    "id": "api/posts.py::new::decorator",
