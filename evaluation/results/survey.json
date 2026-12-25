@@ -1,80 +1,123 @@
 {
  "flask-tutorial": {
   "found": 5,
-  "something else": 0,
   "refusals": 1,
-  "explained": 1
+  "explained": 1,
+  "something else": 0
  },
  "microblog-api": {
   "found": 30,
-  "something else": 0,
   "refusals": 9,
-  "explained": 9
+  "explained": 9,
+  "something else": 0
  },
  "full-stack-fastapi-template": {
   "found": 18,
-  "something else": 0,
   "refusals": 8,
   "in except": 1,
-  "explained": 7
+  "explained": 7,
+  "something else": 0
  },
  "healthchecks": {
   "found": 167,
-  "something else": 3,
   "refusals": 53,
   "explained": 50,
   "unexplained": 1,
-  "in except": 2
+  "in except": 2,
+  "something else": 3
  },
  "linkding": {
   "found": 74,
-  "something else": 0,
   "refusals": 8,
   "explained": 5,
-  "unexplained": 3
+  "unexplained": 3,
+  "something else": 0
  },
  "CTFd": {
   "found": 355,
-  "something else": 25,
   "refusals": 80,
   "explained": 66,
   "unexplained": 8,
-  "in except": 6
+  "in except": 6,
+  "something else": 25
  },
  "babybuddy": {
   "found": 72,
-  "something else": 1,
   "refusals": 10,
-  "explained": 10
+  "explained": 10,
+  "something else": 1
  },
  "wger": {
   "found": 353,
-  "something else": 11,
   "refusals": 105,
   "explained": 104,
-  "in except": 1
+  "in except": 1,
+  "something else": 11
  },
  "mealie": {
   "found": 39,
-  "something else": 3,
   "refusals": 41,
   "explained": 33,
   "in except": 5,
-  "unexplained": 3
+  "unexplained": 3,
+  "something else": 3
  },
  "ihatemoney": {
   "found": 10,
-  "something else": 0,
   "refusals": 2,
   "in except": 1,
-  "unexplained": 1
+  "unexplained": 1,
+  "something else": 0
+ },
+ "redash": {
+  "found": 116,
+  "refusals": 21,
+  "explained": 20,
+  "in except": 1,
+  "read": 8,
+  "something else": 0
+ },
+ "paperless-ngx": {
+  "found": 145,
+  "refusals": 52,
+  "explained": 49,
+  "in except": 3,
+  "read": 17,
+  "something else": 0
+ },
+ "open-webui": {
+  "found": 669,
+  "refusals": 473,
+  "explained": 459,
+  "in except": 6,
+  "unexplained": 8,
+  "read": 64,
+  "something else": 10
+ },
+ "dispatch": {
+  "found": 131,
+  "refusals": 13,
+  "explained": 11,
+  "in except": 1,
+  "unexplained": 1,
+  "read": 11,
+  "something else": 1
  },
  "total": {
   "found": 1123,
-  "something else": 43,
   "refusals": 317,
   "explained": 285,
+  "something else": 43,
   "in except": 16,
   "unexplained": 16
+ },
+ "total of the unseen": {
+  "found": 1061,
+  "refusals": 559,
+  "explained": 539,
+  "in except": 11,
+  "read": 100,
+  "something else": 11,
+  "unexplained": 9
  }
 }

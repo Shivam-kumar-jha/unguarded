@@ -83,3 +83,33 @@ framework = "Flask"
 repository = "https://github.com/spiral-project/ihatemoney"
 commit = "ebe09497bc4c202ffcfae93b51263a8e70f1c77c"
 sources = ["ihatemoney"]
+
+# Chosen after the rules were finished. The finder was not changed because of them.
+
+[redash]
+unseen = true
+framework = "Flask"
+repository = "https://github.com/getredash/redash"
+commit = "4b6a2fad4c304960cc3a3c97d38184a86f6335fc"
+sources = ["redash"]
+
+[paperless-ngx]
+unseen = true
+framework = "Django REST"
+repository = "https://github.com/paperless-ngx/paperless-ngx"
+commit = "1965f35d70899bfe21f256463d4a222ac278edde"
+sources = ["src"]
+
+[open-webui]
+unseen = true
+framework = "FastAPI"
+repository = "https://github.com/open-webui/open-webui"
+commit = "8f8ff29b4c6e869049ccc915b2d73ab5ff3f03d4"
+sources = ["backend/open_webui"]
+
+[dispatch]
+unseen = true
+framework = "FastAPI"
+repository = "https://github.com/Netflix/dispatch"
+commit = "dd2837e82a0bf5565b1b4b4b91ea30b7262d4061"
+sources = ["src/dispatch"]

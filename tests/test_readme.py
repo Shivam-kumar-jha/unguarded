@@ -38,11 +38,20 @@ def test_the_table_shows_the_stored_results():
 
 
 def test_the_survey_numbers():
-    total = json.loads((ROOT / "evaluation/results/survey.json").read_text(encoding="utf-8"))["total"]
-    [text] = re.findall(r"Does it find the right things\?(.*?)tuned on these ten", README, re.DOTALL)
-    shown = [int(n.replace(",", "")) for n in re.findall(r"\b\d[\d,]*\b", text) if n not in ("401", "403")]
-    names = ("found", "something else", "refusals", "explained", "in except")
-    assert shown == [total[name] for name in names]
+    survey = json.loads((ROOT / "evaluation/results/survey.json").read_text(encoding="utf-8"))
+    [shown] = re.findall(r"survey\.json -->\n(.*?)<!-- end of survey -->", README, re.DOTALL)
+    rows = [re.sub(r"\]\(.*?\)|\[", "", line).strip("| ").split(" | ")[1:] for line in shown.splitlines()[2:]]
+    tuned, unseen = survey["total"], survey["total of the unseen"]
+    assert unseen["read"] == 100
+    assert rows == [
+        [f"{tuned['found']:,}", f"{unseen['found']:,}"],
+        [
+            f"{1 - tuned['something else'] / tuned['found']:.0%} of all",
+            f"{100 - unseen['something else']}% of a random 100",
+        ],
+        [str(tuned["refusals"]), str(unseen["refusals"])],
+        [f"{group['explained'] / group['refusals']:.0%}" for group in (tuned, unseen)],
+    ]
 
 
 def test_every_command_in_the_readme_exists():

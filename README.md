@@ -154,11 +154,18 @@ tool.
 
 The missed checks are gaps in tests, not vulnerabilities.
 
-**Does it find the right things?** In ten open-source projects it finds 1,123 access checks. Going through them, and
-reading the doubtful ones in context, 43 turned out to be [something else](evaluation/not_about_access.txt), such as a
-full quota. The same projects answer 401 or 403 in 317 places. The tool has a check for 285 of those, and 16 more are
-in `except` blocks, which it cannot switch off. The rules were tuned on these ten, so expect a little worse on yours.
-[`survey.py`](evaluation/survey.py) counts again.
+**Does it find the right things?** The rules were tuned on ten open-source projects. After that I picked four more
+that they had never seen: Redash, Paperless-ngx, Open WebUI and Netflix's Dispatch. Nothing was changed because of
+them. [`survey.py`](evaluation/survey.py) counts again.
+
+<!-- survey: tests/test_readme.py compares this with evaluation/results/survey.json -->
+| | Ten projects it was tuned on | Four it had never seen |
+| --- | --: | --: |
+| Findings | 1,123 | 1,061 |
+| How many of them are about access, judged by reading | [96% of all](evaluation/not_about_access.txt) | [89% of a random 100](evaluation/unseen_sample.json) |
+| Places in the code that answer 401 or 403 | 317 | 559 |
+| How many of those the tool can switch off | 90% | 96% |
+<!-- end of survey -->
 
 **Is a switch the same as a deletion?** [Random programs](tests/test_same_behaviour.py) are run in three versions: as
 written, with switches, and with a check deleted from the text. They have to agree on every outcome.
@@ -173,7 +180,8 @@ written, with switches, and with a check deleted from the text. They have to agr
 - **A missed check can be redundant.** Sometimes a second check turns the same person away. The tests cannot tell
   you which of the two you need, and neither can this tool.
 - **The application has to run inside the test process.** Tests that talk to a separate server see nothing change.
-- **Some findings are not about access.** A 403 for a full quota looks the same as one for a stranger.
+- **Some findings are not about access.** A 403 for a full quota, or for a feature that is turned off, looks the same
+  as one for a stranger.
 
 ## Next
 

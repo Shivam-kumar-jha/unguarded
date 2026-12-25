@@ -1,11 +1,13 @@
-"""How good is the finder? Reads ten real projects, and runs nothing.
+"""How good is the finder? Reads real projects, and runs nothing.
 
     python evaluation/survey.py        (needs git and Python 3.14, because some of them do)
 
-Two questions:
+The rules were tuned on ten projects. Four others were chosen afterwards, and nothing was changed
+because of them. For both groups there are two questions:
 
 * How much of what it finds is something else? All findings were looked at, the doubtful ones
   in their context. Those that are not about who is asking are in not_about_access.txt.
+  Of the four unseen projects a random sample of 100 was read. It is in unseen_sample.json.
 * How much does it overlook? This looks for every place that answers 401 or 403, and asks
   whether the finder has a check that explains it. (Overlooked queries are not counted.)
 """
@@ -51,7 +53,10 @@ def main() -> None:
     work = parser.parse_args().work.resolve()
     listed = (HERE / "not_about_access.txt").read_text(encoding="utf-8").splitlines()
     others = {line.strip() for line in listed if line.startswith("    ")}
+    sample = json.loads((HERE / "unseen_sample.json").read_text(encoding="utf-8"))
     result: dict[str, dict[str, int]] = {}
+    unseen: Counter[str] = Counter()
+    total: Counter[str] = Counter()
     for name, project in PROJECTS.items():
         download(project, work / name / "code")
         root = (work / name / "code" / project.get("folder", ".")).resolve()
@@ -63,18 +68,18 @@ def main() -> None:
         for file, path in python_files(sources, root):
             lines = {check.line for check in found.checks if check.file == path and check.kind == "check"}
             answers += refusals(ast.parse(file.read_bytes()), lines)
-        result[name] = {
-            "found": len(ids),
-            "something else": len(ids & others),
-            "refusals": answers.total(),
-            **answers,
-        }
-        others -= ids
+        result[name] = {"found": len(ids), "refusals": answers.total(), **answers}
+        if project.get("unseen"):
+            read = [row for row in sample if f"{name} {row['id']}" in ids]
+            result[name] |= {"read": len(read), "something else": sum(not row["about access"] for row in read)}
+            unseen.update(result[name])
+        else:
+            result[name]["something else"] = len(ids & others)
+            total.update(result[name])
+            others -= ids
     assert not others, f"listed, but not found: {others}"
-    total: Counter[str] = Counter()
-    for row in result.values():
-        total.update(row)
-    result["total"] = dict(total)
+    assert unseen["read"] == len(sample), "some of the sample was not found"
+    result |= {"total": dict(total), "total of the unseen": dict(unseen)}
     for name, row in result.items():
         print(f"{name:28} {', '.join(f'{number} {what}' for what, number in row.items())}")
     (HERE / "results" / "survey.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
