@@ -1,0 +1,602 @@
+{
+ "framework": "Django REST",
+ "repository": "https://github.com/sissbruecker/linkding",
+ "commit": "33a9c58f57225a81d820ebd47bae653264fcbc59",
+ "tool": "unguarded 0.1.0",
+ "tests": 1344,
+ "seconds": 1567.1,
+ "checks": [
+  {
+   "id": "bookmarks/api/auth.py::LinkdingTokenAuthentication.authenticate::check",
+   "line": 23,
+   "code": "if len(auth) == 1",
+   "status": "missed",
+   "tests": 128,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/api/auth.py::LinkdingTokenAuthentication.authenticate::check#2",
+   "line": 26,
+   "code": "if len(auth) > 2",
+   "status": "missed",
+   "tests": 128,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/api/routes.py::BookmarkViewSet.get_queryset::filter",
+   "line": 72,
+   "code": ".filter(owner=user)",
+   "status": "caught",
+   "tests": 28,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/api/routes.py::BookmarkAssetViewSet.get_queryset::filter",
+   "line": 183,
+   "code": ".filter(bookmark__owner=user)",
+   "status": "missed",
+   "tests": 6,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/api/routes.py::TagViewSet.get_queryset::filter",
+   "line": 252,
+   "code": ".filter(owner=user)",
+   "status": "caught",
+   "tests": 3,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/api/routes.py::BookmarkBundleViewSet.get_queryset::filter",
+   "line": 277,
+   "code": ".filter(owner=user)",
+   "status": "caught",
+   "tests": 11,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "bookmarks/context_processors.py::toasts::filter",
+   "line": 8,
+   "code": ".filter(owner=user)",
+   "status": "caught",
+   "tests": 351,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/forms.py::TagForm.clean_name::filter",
+   "line": 140,
+   "code": ".filter(owner=self.user)",
+   "status": "caught",
+   "tests": 11,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/forms.py::TagMergeForm.clean_target_tag::filter",
+   "line": 181,
+   "code": ".get(owner=self.user)",
+   "status": "caught",
+   "tests": 8,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/forms.py::TagMergeForm.clean_merge_tags::filter",
+   "line": 199,
+   "code": ".get(owner=self.user)",
+   "status": "caught",
+   "tests": 9,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/models.py::BookmarkSearch.from_request::filter",
+   "line": 338,
+   "code": ".filter(owner=request.user)",
+   "status": "caught",
+   "tests": 12,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/queries.py::_base_bookmarks_query::filter",
+   "line": 236,
+   "code": ".filter(owner=user)",
+   "status": "caught",
+   "tests": 421,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/queries.py::get_user_tags::filter",
+   "line": 356,
+   "code": ".filter(owner=user)",
+   "status": "never run",
+   "tests": 0,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/queries.py::get_tags_for_query::filter",
+   "line": 369,
+   "code": ".filter(owner=user)",
+   "status": "caught",
+   "tests": 24,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/queries.py::get_shared_tags_for_query::filter",
+   "line": 389,
+   "code": ".Q(bookmark__owner=user)",
+   "status": "caught",
+   "tests": 1,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/services/bookmarks.py::archive_bookmarks::filter",
+   "line": 97,
+   "code": ".filter(owner=current_user)",
+   "status": "caught",
+   "tests": 8,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/services/bookmarks.py::unarchive_bookmarks::filter",
+   "line": 112,
+   "code": ".filter(owner=current_user)",
+   "status": "caught",
+   "tests": 6,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/services/bookmarks.py::delete_bookmarks::filter",
+   "line": 120,
+   "code": ".filter(owner=current_user)",
+   "status": "caught",
+   "tests": 15,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/services/bookmarks.py::tag_bookmarks::filter",
+   "line": 126,
+   "code": ".filter(owner=current_user)",
+   "status": "caught",
+   "tests": 8,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/services/bookmarks.py::untag_bookmarks::filter",
+   "line": 149,
+   "code": ".filter(owner=current_user)",
+   "status": "caught",
+   "tests": 6,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/services/bookmarks.py::mark_bookmarks_as_read::filter",
+   "line": 169,
+   "code": ".filter(owner=current_user)",
+   "status": "caught",
+   "tests": 6,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/services/bookmarks.py::mark_bookmarks_as_unread::filter",
+   "line": 177,
+   "code": ".filter(owner=current_user)",
+   "status": "caught",
+   "tests": 6,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/services/bookmarks.py::share_bookmarks::filter",
+   "line": 185,
+   "code": ".filter(owner=current_user)",
+   "status": "caught",
+   "tests": 6,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/services/bookmarks.py::unshare_bookmarks::filter",
+   "line": 193,
+   "code": ".filter(owner=current_user)",
+   "status": "caught",
+   "tests": 6,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/services/bookmarks.py::refresh_bookmarks_metadata::filter",
+   "line": 201,
+   "code": ".filter(owner=current_user)",
+   "status": "caught",
+   "tests": 4,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/services/bookmarks.py::create_html_snapshots::filter",
+   "line": 212,
+   "code": ".filter(owner=current_user)",
+   "status": "caught",
+   "tests": 4,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/services/bundles.py::create_bundle::filter",
+   "line": 9,
+   "code": ".filter(owner=current_user)",
+   "status": "caught",
+   "tests": 6,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/services/importer.py::TagCache.__init__::filter",
+   "line": 33,
+   "code": ".filter(owner=user)",
+   "status": "missed",
+   "tests": 27,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/services/importer.py::_import_batch::filter",
+   "line": 145,
+   "code": ".filter(owner=user)",
+   "status": "missed",
+   "tests": 25,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/services/importer.py::_import_batch::filter#2",
+   "line": 223,
+   "code": ".filter(owner=user)",
+   "status": "missed",
+   "tests": 25,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/services/tags.py::get_or_create_tag::filter",
+   "line": 20,
+   "code": ".get(owner=user)",
+   "status": "missed",
+   "tests": 57,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/services/tags.py::get_or_create_tag::filter#2",
+   "line": 28,
+   "code": ".filter(owner=user)",
+   "status": "missed",
+   "tests": 1,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/services/tasks.py::create_missing_html_snapshots::filter",
+   "line": 370,
+   "code": ".filter(owner=user)",
+   "status": "caught",
+   "tests": 2,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/services/tasks.py::create_missing_html_snapshots::filter#2",
+   "line": 377,
+   "code": ".filter(owner=user)",
+   "status": "caught",
+   "tests": 2,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "bookmarks/settings/base.py::<module>::permission",
+   "line": 150,
+   "code": "\"rest_framework.permissions.IsAuthenticated\"",
+   "status": "caught",
+   "tests": 137,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/access.py::bookmark_write::filter",
+   "line": 30,
+   "code": ".get(owner=request.user)",
+   "status": "caught",
+   "tests": 45,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/access.py::bundle_write::filter",
+   "line": 41,
+   "code": ".get(owner=request.user)",
+   "status": "caught",
+   "tests": 19,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/access.py::asset_write::filter",
+   "line": 58,
+   "code": ".get(bookmark__owner=request.user)",
+   "status": "caught",
+   "tests": 2,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/access.py::toast_write::filter",
+   "line": 65,
+   "code": ".get(owner=request.user)",
+   "status": "caught",
+   "tests": 4,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "bookmarks/views/access.py::api_token_write::filter",
+   "line": 72,
+   "code": ".get(user=request.user)",
+   "status": "caught",
+   "tests": 2,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/bookmarks.py::index::decorator",
+   "line": 42,
+   "code": "@login_required",
+   "status": "caught",
+   "tests": 79,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/bookmarks.py::archived::decorator",
+   "line": 81,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 27,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/bookmarks.py::search_action::check",
+   "line": 198,
+   "code": "if not request.user.is_authenticated",
+   "status": "missed",
+   "tests": 3,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/bookmarks.py::new::decorator",
+   "line": 221,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 20,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/bookmarks.py::edit::decorator",
+   "line": 237,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 16,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/bookmarks.py::index_action::decorator",
+   "line": 312,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 44,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/bookmarks.py::archived_action::decorator",
+   "line": 329,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 7,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/bookmarks.py::shared_action::decorator",
+   "line": 346,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 3,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/bookmarks.py::close::decorator",
+   "line": 425,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 2,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/bundles.py::index::decorator",
+   "line": 15,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 9,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "bookmarks/views/bundles.py::index::filter",
+   "line": 17,
+   "code": ".filter(owner=request.user)",
+   "status": "caught",
+   "tests": 9,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/bundles.py::action::decorator",
+   "line": 22,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 9,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "bookmarks/views/bundles.py::new::decorator",
+   "line": 78,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 8,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/bundles.py::edit::decorator",
+   "line": 83,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 7,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "bookmarks/views/bundles.py::preview::decorator",
+   "line": 90,
+   "code": "@login_required",
+   "status": "caught",
+   "tests": 10,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/contexts.py::BundlesContext.__init__::filter",
+   "line": 652,
+   "code": ".filter(owner=self.user)",
+   "status": "caught",
+   "tests": 99,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/settings.py::general::decorator",
+   "line": 31,
+   "code": "@login_required",
+   "status": "caught",
+   "tests": 26,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/settings.py::update::decorator",
+   "line": 68,
+   "code": "@login_required",
+   "status": "caught",
+   "tests": 15,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/settings.py::update_global_settings::check",
+   "line": 129,
+   "code": "if not user.is_superuser",
+   "status": "caught",
+   "tests": 2,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/settings.py::integrations::decorator",
+   "line": 167,
+   "code": "@login_required",
+   "status": "caught",
+   "tests": 9,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/settings.py::integrations::filter",
+   "line": 171,
+   "code": ".filter(user=request.user)",
+   "status": "caught",
+   "tests": 8,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/settings.py::create_api_token::decorator",
+   "line": 202,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 3,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/settings.py::delete_api_token::decorator",
+   "line": 226,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 2,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "bookmarks/views/settings.py::bookmark_import::decorator",
+   "line": 242,
+   "code": "@login_required",
+   "status": "caught",
+   "tests": 6,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/settings.py::bookmark_export::decorator",
+   "line": 277,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 6,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/settings.py::bookmark_export::filter",
+   "line": 281,
+   "code": ".filter(owner=request.user)",
+   "status": "caught",
+   "tests": 5,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "bookmarks/views/tags.py::tags_index::decorator",
+   "line": 17,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 25,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/tags.py::tags_index::filter",
+   "line": 21,
+   "code": ".get_object_or_404(owner=request.user)",
+   "status": "caught",
+   "tests": 3,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/tags.py::tags_index::filter#2",
+   "line": 29,
+   "code": ".filter(owner=request.user)",
+   "status": "caught",
+   "tests": 24,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/tags.py::tag_new::decorator",
+   "line": 64,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 6,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/tags.py::tag_edit::decorator",
+   "line": 88,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 8,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/tags.py::tag_edit::filter",
+   "line": 90,
+   "code": ".get_object_or_404(owner=request.user)",
+   "status": "caught",
+   "tests": 8,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/tags.py::tag_merge::decorator",
+   "line": 112,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 10,
+   "a_test_failed_by_hand": null
+  },
+  {
+   "id": "bookmarks/views/toasts.py::acknowledge::decorator",
+   "line": 9,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 4,
+   "a_test_failed_by_hand": null
+  }
+ ]
+}

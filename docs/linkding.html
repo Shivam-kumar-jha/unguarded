@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>linkding: would the tests notice?</title>
+<style>
+:root { color-scheme: light dark; --paper: #fff; --ink: #1b2533; --quiet: #56637a; --line: #d5dce6;
+  --wash: #f2f5f9; --gone: #b4142f; --kept: #17663f }
+@media (prefers-color-scheme: dark) { :root { --paper: #1b2433; --ink: #e7ecf4; --quiet: #a3b0c3;
+  --line: #38465c; --wash: #253044; --gone: #ff97a3; --kept: #86d9ad } }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--paper); color: var(--ink);
+  font: 1.0625rem/1.55 Seravek, "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", sans-serif }
+main { max-width: 58rem; margin: 0 auto; padding: 2.5rem 1.25rem 6rem }
+a { color: inherit; text-underline-offset: .15em }
+h1 { max-width: 19ch; margin: 2.75rem 0 1.25rem; font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.08;
+  font-weight: 600; letter-spacing: -.02em; text-wrap: balance }
+h2 { margin: 3.25rem 0 .5rem; padding-bottom: .5rem; border-bottom: 2px solid var(--ink); overflow-wrap: anywhere }
+h2, h3 { font-size: 1.0625rem; font-weight: 600 }
+h3 { margin: 0; overflow-wrap: anywhere }
+p { max-width: 64ch; margin: .75rem 0; text-wrap: pretty }
+code, pre { font: .9rem/1.6 ui-monospace, "Cascadia Code", Menlo, Consolas, "DejaVu Sans Mono", monospace }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 2rem }
+fieldset { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; margin: 2.25rem 0 0; padding: 0; border: 0 }
+legend { float: left; margin-right: 1.75rem; padding: 0; color: var(--quiet) }
+label { cursor: pointer }
+input { margin: 0 .3rem 0 0; accent-color: var(--ink) }
+article { display: grid; grid-template-columns: minmax(2rem, 6%) minmax(0, 1fr); gap: 0 1.25rem; padding: 1.25rem 0;
+  border-bottom: 1px solid var(--line) }
+article > span { padding-top: .15rem; text-align: right; color: var(--quiet); font-variant-numeric: tabular-nums }
+article p { margin: .35rem 0; overflow-wrap: anywhere }
+article > div > code { display: block; margin: .35rem 0; white-space: pre-wrap; overflow-wrap: anywhere }
+del { color: var(--gone); text-decoration-thickness: .1em }
+.caught b { color: var(--kept) }
+.gap b { color: var(--gone) }
+details { margin-top: .5rem }
+summary { cursor: pointer; color: var(--quiet) }
+pre, details ul { margin: .5rem 0 0; padding: .9rem 1.1rem; background: var(--wash); overflow-x: auto }
+details ul { list-style: none; overflow-wrap: anywhere }
+.minus { color: var(--gone) }
+.plus { color: var(--kept) }
+:focus-visible { outline: 3px solid var(--kept); outline-offset: 3px }
+main:has(#show-gap:checked) :is(.caught, .only-caught),
+main:has(#show-caught:checked) :is(.gap, .unclear, .only-gap) { display: none }
+footer { margin-top: 3rem; color: var(--quiet) }
+</style>
+<main>
+<header><span>linkding</span><span>1344 passing tests</span></header>
+<h1>29 of 74 access checks can be deleted and every test still passes</h1>
+<p>Each check was switched off by itself, and the tests that use it were run again. A gap is not a hole in the application: the check is there. But if it were ever removed by mistake, no test would say so.</p>
+<fieldset><legend>Show</legend>
+<label><input type="radio" name="show" id="show-gap" checked> What the tests miss (29)</label>
+<label><input type="radio" name="show" id="show-caught"> What they catch (45)</label>
+<label><input type="radio" name="show" id="show-all"> Everything (74)</label>
+
+</fieldset>
+<section class="only-gap">
+<h2>bookmarks/api/auth.py</h2>
+<article class="gap">
+<span>23</span>
+<div>
+<h3>LinkdingTokenAuthentication.authenticate</h3>
+<code>if <del>len(auth) == 1</del></code>
+<p><b>Missed.</b> 128 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -20,7 +20,7 @@
+         if not auth or auth[0].lower() not in self.keywords:
+             return None
+ 
+<span class="minus">-        if len(auth) == 1:</span>
+<span class="plus">+        if False:</span>
+             msg = _(&quot;Invalid token header. No credentials provided.&quot;)
+             raise exceptions.AuthenticationFailed(msg)
+         elif len(auth) &gt; 2:</pre></details>
+<details><summary>The 128 tests that run through it</summary><ul><li>bookmarks/tests/test_auth_api.py::AuthApiTestCase::test_auth_with_bearer_keyword</li><li>bookmarks/tests/test_auth_api.py::AuthApiTestCase::test_auth_with_token_keyword</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_detail</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_detail_only_returns_asset_for_own_bookmarks</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_download_only_returns_asset_for_own_bookmarks</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_download_with_missing_file</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_download_with_snapshot_asset</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_download_with_uploaded_asset</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_list</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_list_only_returns_assets_for_own_bookmarks</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_delete_asset</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_delete_asset_only_works_for_own_bookmarks</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_upload_asset</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_upload_asset_disabled</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_upload_asset_only_works_for_own_bookmarks</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_upload_asset_with_missing_file</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_archive</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_can_only_access_own_bookmarks</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_check_ignore_cache</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_check_returns_bookmark_if_url_is_bookmarked</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_check_returns_bookmark_using_normalized_url</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_check_returns_matching_auto_tags</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_check_returns_no_auto_tags_if_none_configured</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_check_returns_no_bookmark_if_url_is_not_bookmarked</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_check_returns_scraped_metadata_if_url_is_bookmarked</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_check_returns_scraped_metadata_if_url_is_not_bookmarked</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_archived_bookmark</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_creates_html_snapshot_by_default</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_does_not_create_html_snapshot_if_disabled</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_does_not_enhance_with_metadata_if_scraping_is_disabled</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_enhances_with_metadata_by_default</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_is_not_archived_by_default</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_is_not_shared_by_default</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_is_not_unread_by_default</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_minimal_payload</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_replaces_whitespace_in_tag_names</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_should_add_tags_from_auto_tagging</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_should_set_default_dates</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_with_date_added</li><li>and 88 more</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>26</span>
+<div>
+<h3>LinkdingTokenAuthentication.authenticate</h3>
+<code>if <del>len(auth) &gt; 2</del></code>
+<p><b>Missed.</b> 128 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -23,7 +23,7 @@
+         if len(auth) == 1:
+             msg = _(&quot;Invalid token header. No credentials provided.&quot;)
+             raise exceptions.AuthenticationFailed(msg)
+<span class="minus">-        elif len(auth) &gt; 2:</span>
+<span class="plus">+        elif False:</span>
+             msg = _(&quot;Invalid token header. Token string should not contain spaces.&quot;)
+             raise exceptions.AuthenticationFailed(msg)
+ </pre></details>
+<details><summary>The 128 tests that run through it</summary><ul><li>bookmarks/tests/test_auth_api.py::AuthApiTestCase::test_auth_with_bearer_keyword</li><li>bookmarks/tests/test_auth_api.py::AuthApiTestCase::test_auth_with_token_keyword</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_detail</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_detail_only_returns_asset_for_own_bookmarks</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_download_only_returns_asset_for_own_bookmarks</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_download_with_missing_file</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_download_with_snapshot_asset</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_download_with_uploaded_asset</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_list</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_list_only_returns_assets_for_own_bookmarks</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_delete_asset</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_delete_asset_only_works_for_own_bookmarks</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_upload_asset</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_upload_asset_disabled</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_upload_asset_only_works_for_own_bookmarks</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_upload_asset_with_missing_file</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_archive</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_can_only_access_own_bookmarks</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_check_ignore_cache</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_check_returns_bookmark_if_url_is_bookmarked</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_check_returns_bookmark_using_normalized_url</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_check_returns_matching_auto_tags</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_check_returns_no_auto_tags_if_none_configured</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_check_returns_no_bookmark_if_url_is_not_bookmarked</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_check_returns_scraped_metadata_if_url_is_bookmarked</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_check_returns_scraped_metadata_if_url_is_not_bookmarked</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_archived_bookmark</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_creates_html_snapshot_by_default</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_does_not_create_html_snapshot_if_disabled</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_does_not_enhance_with_metadata_if_scraping_is_disabled</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_enhances_with_metadata_by_default</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_is_not_archived_by_default</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_is_not_shared_by_default</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_is_not_unread_by_default</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_minimal_payload</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_replaces_whitespace_in_tag_names</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_should_add_tags_from_auto_tagging</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_should_set_default_dates</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_with_date_added</li><li>and 88 more</li></ul></details>
+</div>
+</article>
+</section>
+<section>
+<h2>bookmarks/api/routes.py</h2>
+<article class="caught">
+<span>72</span>
+<div>
+<h3>BookmarkViewSet.get_queryset</h3>
+<code>.filter(owner=user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_can_only_access_own_bookmarks</p>
+<details><summary>The deletion</summary><pre>@@ -69,7 +69,7 @@
+             )
+ 
+         # For single entity actions return user owned bookmarks
+<span class="minus">-        return Bookmark.objects.all().filter(owner=user)</span>
+<span class="plus">+        return Bookmark.objects.all().filter()</span>
+ 
+     def get_serializer_context(self):
+         disable_scraping = &quot;disable_scraping&quot; in self.request.GET</pre></details>
+<details><summary>The 28 tests that run through it</summary><ul><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_archive</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_can_only_access_own_bookmarks</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_delete_bookmark</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_get_bookmark</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_get_bookmark_returns_fallback_webarchive_url</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_get_bookmark_with_more_details</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_patch_bookmark</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_patch_bookmark_adds_tags_from_auto_tagging</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_patch_ignores_readonly_fields</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_patch_with_empty_payload_does_not_modify_bookmark</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_unarchive</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_update_bookmark</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_update_bookmark_adds_tags_from_auto_tagging</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_update_bookmark_fails_without_required_fields</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_update_bookmark_ignores_readonly_fields</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_update_bookmark_shared_flag</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_update_bookmark_should_prevent_duplicate_urls</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_update_bookmark_unread_flag</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_update_bookmark_with_minimal_payload_does_not_modify_bookmark</li><li>bookmarks/tests/test_bookmarks_api_permissions.py::BookmarksApiPermissionsTestCase::test_archive_requires_authentication</li><li>bookmarks/tests/test_bookmarks_api_permissions.py::BookmarksApiPermissionsTestCase::test_delete_bookmark_requires_authentication</li><li>bookmarks/tests/test_bookmarks_api_permissions.py::BookmarksApiPermissionsTestCase::test_get_bookmark_requires_authentication</li><li>bookmarks/tests/test_bookmarks_api_permissions.py::BookmarksApiPermissionsTestCase::test_patch_bookmark_only_updates_own_bookmarks</li><li>bookmarks/tests/test_bookmarks_api_permissions.py::BookmarksApiPermissionsTestCase::test_patch_bookmark_requires_authentication</li><li>bookmarks/tests/test_bookmarks_api_permissions.py::BookmarksApiPermissionsTestCase::test_unarchive_requires_authentication</li><li>bookmarks/tests/test_bookmarks_api_permissions.py::BookmarksApiPermissionsTestCase::test_update_bookmark_only_updates_own_bookmarks</li><li>bookmarks/tests/test_bookmarks_api_permissions.py::BookmarksApiPermissionsTestCase::test_update_bookmark_requires_authentication</li><li>bookmarks/tests/test_cors_middleware.py::CorsMiddlewareTestCase::test_error_responses_include_cors_headers</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>183</span>
+<div>
+<h3>BookmarkAssetViewSet.get_queryset</h3>
+<code>.filter(<del>bookmark__owner=user</del>)</code>
+<p><b>Missed.</b> 6 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -180,7 +180,7 @@
+         # limit access to assets to the owner of the bookmark for now
+         bookmark = access.bookmark_write(self.request, self.kwargs[&quot;bookmark_id&quot;])
+         return BookmarkAsset.objects.filter(
+<span class="minus">-            bookmark_id=bookmark.id, bookmark__owner=user</span>
+<span class="plus">+            bookmark_id=bookmark.id, </span>
+         )
+ 
+     def get_serializer_context(self):</pre></details>
+<details><summary>The 6 tests that run through it</summary><ul><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_detail</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_download_with_missing_file</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_download_with_snapshot_asset</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_download_with_uploaded_asset</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_list</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_delete_asset</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>252</span>
+<div>
+<h3>TagViewSet.get_queryset</h3>
+<code>.filter(owner=user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_tags_api.py::TagsApiTestCase::test_can_not_delete_tag_of_other_user</p>
+<details><summary>The deletion</summary><pre>@@ -249,7 +249,7 @@
+ 
+     def get_queryset(self):
+         user = self.request.user
+<span class="minus">-        return Tag.objects.all().filter(owner=user)</span>
+<span class="plus">+        return Tag.objects.all().filter()</span>
+ 
+     def get_serializer_context(self):
+         return {&quot;user&quot;: self.request.user}</pre></details>
+<details><summary>The 3 tests that run through it</summary><ul><li>bookmarks/tests/test_tags_api.py::TagsApiTestCase::test_can_not_delete_tag_of_other_user</li><li>bookmarks/tests/test_tags_api.py::TagsApiTestCase::test_delete_tag</li><li>bookmarks/tests/test_tags_api.py::TagsApiTestCase::test_delete_tag_keeps_tagged_bookmarks</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>277</span>
+<div>
+<h3>BookmarkBundleViewSet.get_queryset</h3>
+<code>.filter(owner=user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_bundles_api.py::BundlesApiTestCase::test_bundle_detail_only_returns_own_bundles</p>
+<details><summary>The deletion</summary><pre>@@ -274,7 +274,7 @@
+ 
+     def get_queryset(self):
+         user = self.request.user
+<span class="minus">-        return BookmarkBundle.objects.filter(owner=user).order_by(&quot;order&quot;)</span>
+<span class="plus">+        return BookmarkBundle.objects.filter().order_by(&quot;order&quot;)</span>
+ 
+     def get_serializer_context(self):
+         return {&quot;user&quot;: self.request.user}</pre></details>
+<details><summary>The 11 tests that run through it</summary><ul><li>bookmarks/tests/test_bundles_api.py::BundlesApiTestCase::test_bundle_detail</li><li>bookmarks/tests/test_bundles_api.py::BundlesApiTestCase::test_bundle_detail_only_returns_own_bundles</li><li>bookmarks/tests/test_bundles_api.py::BundlesApiTestCase::test_bundle_list</li><li>bookmarks/tests/test_bundles_api.py::BundlesApiTestCase::test_bundle_list_only_returns_own_bundles</li><li>bookmarks/tests/test_bundles_api.py::BundlesApiTestCase::test_bundles_ordered_by_order_field</li><li>bookmarks/tests/test_bundles_api.py::BundlesApiTestCase::test_delete_bundle</li><li>bookmarks/tests/test_bundles_api.py::BundlesApiTestCase::test_delete_bundle_only_allows_own_bundles</li><li>bookmarks/tests/test_bundles_api.py::BundlesApiTestCase::test_delete_bundle_updates_order</li><li>bookmarks/tests/test_bundles_api.py::BundlesApiTestCase::test_update_bundle_only_allows_own_bundles</li><li>bookmarks/tests/test_bundles_api.py::BundlesApiTestCase::test_update_bundle_patch</li><li>bookmarks/tests/test_bundles_api.py::BundlesApiTestCase::test_update_bundle_put</li></ul></details>
+</div>
+</article>
+</section>
+<section class="only-caught">
+<h2>bookmarks/context_processors.py</h2>
+<article class="caught">
+<span>8</span>
+<div>
+<h3>toasts</h3>
+<code>.filter(owner=user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_toasts_view.py::ToastsViewTestCase::test_should_not_render_toasts_of_other_users</p>
+<details><summary>The deletion</summary><pre>@@ -5,7 +5,7 @@
+ def toasts(request):
+     user = request.user
+     toast_messages = (
+<span class="minus">-        Toast.objects.filter(owner=user, acknowledged=False)</span>
+<span class="plus">+        Toast.objects.filter(acknowledged=False)</span>
+         if user.is_authenticated
+         else []
+     )</pre></details>
+<details><summary>The 351 tests that run through it</summary><ul><li>bookmarks/tests/test_admin_background_tasks_view.py::AdminBackgroundTasksViewTestCase::test_should_allow_staff_user</li><li>bookmarks/tests/test_admin_background_tasks_view.py::AdminBackgroundTasksViewTestCase::test_should_allow_superuser</li><li>bookmarks/tests/test_auth_proxy_support.py::AuthProxySupportTest::test_auth_proxy_authentication</li><li>bookmarks/tests/test_auth_proxy_support.py::AuthProxySupportTest::test_auth_proxy_with_custom_header</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_archived_action_redirects_to_archived_with_query_params</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_archived_action_with_turbo_returns_bookmark_update</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_index_action_redirects_to_index_with_query_params</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_index_action_with_turbo_returns_bookmark_update</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_shared_action_redirects_to_shared_with_query_params</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_shared_action_with_turbo_returns_bookmark_update</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_allowed_bulk_actions</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_allowed_bulk_actions_with_html_snapshot_enabled</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_allowed_bulk_actions_with_sharing_and_html_snapshot_enabled</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_allowed_bulk_actions_with_sharing_enabled</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_bulk_edit_respects_search_options</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_does_not_include_rss_feed</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_edit_link_return_url_respects_search_options</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_encode_search_params</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_hide_bundles_when_enabled_in_profile</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_display_search_terms_from_query_as_selected_tags_in_lax_mode</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_display_selected_tags_from_query</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_list_archived_and_user_owned_bookmarks</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_list_bookmarks_and_tags_for_search_preferences</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_list_bookmarks_matching_bundle</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_list_bookmarks_matching_query</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_list_tags_for_archived_and_user_owned_bookmarks</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_list_tags_for_bookmarks_matching_bundle</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_list_tags_for_bookmarks_matching_query</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_not_display_search_terms_from_query_as_selected_tags_in_strict_mode</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_open_bookmarks_in_new_page_by_default</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_open_bookmarks_in_same_page_if_specified_in_user_profile</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_turbo_frame_details_modal_renders_details_modal_update</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_url_encode_bookmark_actions_url</li><li>bookmarks/tests/test_bookmark_asset_view.py::BookmarkAssetViewTestCase::test_reader_view_access</li><li>bookmarks/tests/test_bookmark_asset_view.py::BookmarkAssetViewTestCase::test_reader_view_custom_css_can_not_inject_html</li><li>bookmarks/tests/test_bookmark_asset_view.py::BookmarkAssetViewTestCase::test_reader_view_gzipped_file_content</li><li>bookmarks/tests/test_bookmark_asset_view.py::BookmarkAssetViewTestCase::test_reader_view_headers</li><li>bookmarks/tests/test_bookmark_asset_view.py::BookmarkAssetViewTestCase::test_reader_view_with_custom_css</li><li>bookmarks/tests/test_bookmark_asset_view.py::BookmarkAssetViewTestCase::test_reader_view_without_custom_css</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_access</li><li>and 311 more</li></ul></details>
+</div>
+</article>
+</section>
+<section class="only-caught">
+<h2>bookmarks/forms.py</h2>
+<article class="caught">
+<span>140</span>
+<div>
+<h3>TagForm.clean_name</h3>
+<code>.filter(owner=self.user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_no_error_for_duplicate_name_different_user</p>
+<details><summary>The deletion</summary><pre>@@ -137,7 +137,7 @@
+ 
+         name = sanitize_tag_name(name)
+ 
+<span class="minus">-        queryset = Tag.objects.filter(name__iexact=name, owner=self.user)</span>
+<span class="plus">+        queryset = Tag.objects.filter(name__iexact=name, )</span>
+         if self.instance.pk:
+             queryset = queryset.exclude(pk=self.instance.pk)
+ </pre></details>
+<details><summary>The 11 tests that run through it</summary><ul><li>bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_allow_case_changes</li><li>bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_no_error_for_duplicate_name_different_user</li><li>bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_show_error_for_duplicate_name</li><li>bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_show_error_for_duplicate_name_different_casing</li><li>bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_update_tag</li><li>bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_update_tag_preserves_query_parameters</li><li>bookmarks/tests/test_tags_new_view.py::TagsNewViewTestCase::test_create_shows_success_message</li><li>bookmarks/tests/test_tags_new_view.py::TagsNewViewTestCase::test_create_tag</li><li>bookmarks/tests/test_tags_new_view.py::TagsNewViewTestCase::test_no_error_for_duplicate_name_different_user</li><li>bookmarks/tests/test_tags_new_view.py::TagsNewViewTestCase::test_show_error_for_duplicate_name</li><li>bookmarks/tests/test_tags_new_view.py::TagsNewViewTestCase::test_show_error_for_duplicate_name_different_casing</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>181</span>
+<div>
+<h3>TagMergeForm.clean_target_tag</h3>
+<code>.get(owner=self.user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_can_only_merge_own_tags</p>
+<details><summary>The deletion</summary><pre>@@ -178,7 +178,7 @@
+         target_tag_name = target_tag_names[0]
+ 
+         try:
+<span class="minus">-            target_tag = Tag.objects.get(name__iexact=target_tag_name, owner=self.user)</span>
+<span class="plus">+            target_tag = Tag.objects.get(name__iexact=target_tag_name, )</span>
+         except Tag.DoesNotExist:
+             raise forms.ValidationError(
+                 f&#x27;Tag &quot;{target_tag_name}&quot; does not exist.&#x27;</pre></details>
+<details><summary>The 8 tests that run through it</summary><ul><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_can_only_merge_own_tags</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_merge_shows_success_message</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_merge_tags</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_merge_tags_complex</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_validate_missing_merge_tags</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_validate_nonexistent_merge_tag</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_validate_nonexistent_target_tag</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_validate_target_tag_in_merge_list</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>199</span>
+<div>
+<h3>TagMergeForm.clean_merge_tags</h3>
+<code>.get(owner=self.user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_can_only_merge_own_tags</p>
+<details><summary>The deletion</summary><pre>@@ -196,7 +196,7 @@
+         merge_tags = []
+         for tag_name in merge_tag_names:
+             try:
+<span class="minus">-                tag = Tag.objects.get(name__iexact=tag_name, owner=self.user)</span>
+<span class="plus">+                tag = Tag.objects.get(name__iexact=tag_name, )</span>
+                 merge_tags.append(tag)
+             except Tag.DoesNotExist:
+                 raise forms.ValidationError(</pre></details>
+<details><summary>The 9 tests that run through it</summary><ul><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_can_only_merge_own_tags</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_merge_shows_success_message</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_merge_tags</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_merge_tags_complex</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_validate_missing_target_tag</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_validate_multiple_target_tags</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_validate_nonexistent_merge_tag</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_validate_nonexistent_target_tag</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_validate_target_tag_in_merge_list</li></ul></details>
+</div>
+</article>
+</section>
+<section class="only-caught">
+<h2>bookmarks/models.py</h2>
+<article class="caught">
+<span>338</span>
+<div>
+<h3>BookmarkSearch.from_request</h3>
+<code>.filter(owner=request.user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_bookmark_search_model.py::BookmarkSearchModelTest::test_from_request_ignores_invalid_bundle_param</p>
+<details><summary>The deletion</summary><pre>@@ -335,7 +335,7 @@
+             if value:
+                 if param == &quot;bundle&quot;:
+                     initial_values[param] = BookmarkBundle.objects.filter(
+<span class="minus">-                        owner=request.user, pk=value</span>
+<span class="plus">+                        pk=value</span>
+                     ).first()
+                 else:
+                     initial_values[param] = value</pre></details>
+<details><summary>The 12 tests that run through it</summary><ul><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_archived_action_bulk_select_across_respects_bundle</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_index_action_bulk_select_across_respects_bundle</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_list_bookmarks_matching_bundle</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_list_tags_for_bookmarks_matching_bundle</li><li>bookmarks/tests/test_bookmark_index_view.py::BookmarkIndexViewTestCase::test_should_list_bookmarks_matching_bundle</li><li>bookmarks/tests/test_bookmark_index_view.py::BookmarkIndexViewTestCase::test_should_list_tags_for_bookmarks_matching_bundle</li><li>bookmarks/tests/test_bookmark_search_model.py::BookmarkSearchModelTest::test_from_request</li><li>bookmarks/tests/test_bookmark_search_model.py::BookmarkSearchModelTest::test_from_request_ignores_invalid_bundle_param</li><li>bookmarks/tests/test_bookmark_shared_view.py::BookmarkSharedViewTestCase::test_should_list_bookmarks_matching_bundle</li><li>bookmarks/tests/test_bookmark_shared_view.py::BookmarkSharedViewTestCase::test_should_list_tags_for_bookmarks_matching_bundle</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_list_archived_bookmarks_should_filter_by_bundle</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_list_bookmarks_should_filter_by_bundle</li></ul></details>
+</div>
+</article>
+</section>
+<section>
+<h2>bookmarks/queries.py</h2>
+<article class="caught">
+<span>236</span>
+<div>
+<h3>_base_bookmarks_query</h3>
+<code>.filter(owner=user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_list_archived_and_user_owned_bookmarks</p>
+<details><summary>The deletion</summary><pre>@@ -233,7 +233,7 @@
+ 
+     # Filter for user
+     if user:
+<span class="minus">-        query_set = query_set.filter(owner=user)</span>
+<span class="plus">+        query_set = query_set.filter()</span>
+ 
+     # Filter by modified_since if provided
+     if search.modified_since:</pre></details>
+<details><summary>The 421 tests that run through it</summary><ul><li>bookmarks/tests/test_auth_proxy_support.py::AuthProxySupportTest::test_auth_proxy_authentication</li><li>bookmarks/tests/test_auth_proxy_support.py::AuthProxySupportTest::test_auth_proxy_with_custom_header</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_archive_should_archive_bookmark</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_archived_action_bulk_select_across_only_affects_archived_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_archived_action_bulk_select_across_respects_bundle</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_archived_action_bulk_select_across_respects_query</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_archived_action_redirects_to_archived_with_query_params</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_archived_action_with_turbo_returns_bookmark_update</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_archive</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_delete</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_mark_as_read</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_mark_as_unread</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_select_across</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_select_across_ignores_page</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_share</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_tag</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_unarchive</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_unshare</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_untag</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_archive_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_archive_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_delete_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_mark_as_read_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_mark_as_unread_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_share_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_tag_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_unarchive_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_unshare_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_untag_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_create_html_snapshot_for_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_remove_own_asset</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_unshare_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_update_own_bookmark_state</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_upload_asset_for_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_create_html_snapshot</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_delete_can_only_delete_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_delete_should_delete_bookmark</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_empty_action_does_not_modify_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_handles_empty_bookmark_id</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_index_action_bulk_select_across_only_affects_active_bookmarks</li><li>and 381 more</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>356</span>
+<div>
+<h3>get_user_tags</h3>
+<code>.filter(<del>owner=user</del>)</code>
+<p><b>Never run.</b> No test gets as far as this check.</p>
+<details><summary>The deletion</summary><pre>@@ -353,7 +353,7 @@
+ 
+ 
+ def get_user_tags(user: User):
+<span class="minus">-    return Tag.objects.filter(owner=user).all()</span>
+<span class="plus">+    return Tag.objects.filter().all()</span>
+ 
+ 
+ def get_tags_for_query(user: User, profile: UserProfile, query: str) -&gt; QuerySet:</pre></details>
+</div>
+</article>
+<article class="caught">
+<span>369</span>
+<div>
+<h3>get_tags_for_query</h3>
+<code>.filter(owner=user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_queries.py::GetTagsForQueryTestCase::test_only_returns_user_tags</p>
+<details><summary>The deletion</summary><pre>@@ -366,7 +366,7 @@
+     for tag_name in tag_names:
+         tag_conditions |= Q(name__iexact=tag_name)
+ 
+<span class="minus">-    return Tag.objects.filter(owner=user).filter(tag_conditions).distinct()</span>
+<span class="plus">+    return Tag.objects.filter().filter(tag_conditions).distinct()</span>
+ 
+ 
+ def get_shared_tags_for_query(</pre></details>
+<details><summary>The 24 tests that run through it</summary><ul><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_display_search_terms_from_query_as_selected_tags_in_lax_mode</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_display_selected_tags_from_query</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_not_display_search_terms_from_query_as_selected_tags_in_strict_mode</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_url_encode_bookmark_actions_url</li><li>bookmarks/tests/test_bookmark_index_view.py::BookmarkIndexViewTestCase::test_should_display_search_terms_from_query_as_selected_tags_in_lax_mode</li><li>bookmarks/tests/test_bookmark_index_view.py::BookmarkIndexViewTestCase::test_should_display_selected_tags_from_query</li><li>bookmarks/tests/test_bookmark_index_view.py::BookmarkIndexViewTestCase::test_should_not_display_search_terms_from_query_as_selected_tags_in_strict_mode</li><li>bookmarks/tests/test_bookmark_index_view.py::BookmarkIndexViewTestCase::test_url_encode_bookmark_actions_url</li><li>bookmarks/tests/test_queries.py::GetTagsForQueryTestCase::test_case_insensitive_matching</li><li>bookmarks/tests/test_queries.py::GetTagsForQueryTestCase::test_lax_mode_includes_terms</li><li>bookmarks/tests/test_queries.py::GetTagsForQueryTestCase::test_nonexistent_tag_returns_empty</li><li>bookmarks/tests/test_queries.py::GetTagsForQueryTestCase::test_only_returns_user_tags</li><li>bookmarks/tests/test_queries.py::GetTagsForQueryTestCase::test_returns_tags_matching_query</li><li>bookmarks/tests/test_queries.py::GetTagsForQueryTestCase::test_strict_mode_excludes_terms</li><li>bookmarks/tests/test_root_view.py::RootViewTestCase::test_authenticated_user_redirect_retains_query_string</li><li>bookmarks/tests/test_tag_cloud_template.py::TagCloudTemplateTest::test_selected_tag_url_keeps_other_query_terms</li><li>bookmarks/tests/test_tag_cloud_template.py::TagCloudTemplateTest::test_selected_tag_url_removes_page_number_and_details_id</li><li>bookmarks/tests/test_tag_cloud_template.py::TagCloudTemplateTest::test_selected_tag_url_respects_search_options</li><li>bookmarks/tests/test_tag_cloud_template.py::TagCloudTemplateTest::test_selected_tags</li><li>bookmarks/tests/test_tag_cloud_template.py::TagCloudTemplateTest::test_selected_tags_are_excluded_from_groups</li><li>bookmarks/tests/test_tag_cloud_template.py::TagCloudTemplateTest::test_selected_tags_complex_queries</li><li>bookmarks/tests/test_tag_cloud_template.py::TagCloudTemplateTest::test_selected_tags_ignore_casing_when_removing_query_part</li><li>bookmarks/tests/test_tag_cloud_template.py::TagCloudTemplateTest::test_selected_tags_with_lax_tag_search</li><li>bookmarks/tests/test_tag_cloud_template.py::TagCloudTemplateTest::test_tag_links_have_no_whitespace_around_contents</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>389</span>
+<div>
+<h3>get_shared_tags_for_query</h3>
+<code>.Q(bookmark__owner=user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_queries.py::GetSharedTagsForQueryTestCase::test_filters_by_user</p>
+<details><summary>The deletion</summary><pre>@@ -386,7 +386,7 @@
+             bookmark__owner__profile__enable_public_sharing=True
+         )
+     if user is not None:
+<span class="minus">-        conditions = conditions &amp; Q(bookmark__owner=user)</span>
+<span class="plus">+        conditions = conditions &amp; Q()</span>
+ 
+     tag_conditions = Q()
+     for tag_name in tag_names:</pre></details>
+<details><summary>The test that runs through it</summary><ul><li>bookmarks/tests/test_queries.py::GetSharedTagsForQueryTestCase::test_filters_by_user</li></ul></details>
+</div>
+</article>
+</section>
+<section class="only-caught">
+<h2>bookmarks/services/bookmarks.py</h2>
+<article class="caught">
+<span>97</span>
+<div>
+<h3>archive_bookmarks</h3>
+<code>.filter(owner=current_user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_archive_own_bookmarks</p>
+<details><summary>The deletion</summary><pre>@@ -94,7 +94,7 @@
+ def archive_bookmarks(bookmark_ids: [int | str], current_user: User):
+     sanitized_bookmark_ids = _sanitize_id_list(bookmark_ids)
+ 
+<span class="minus">-    Bookmark.objects.filter(owner=current_user, id__in=sanitized_bookmark_ids).update(</span>
+<span class="plus">+    Bookmark.objects.filter(id__in=sanitized_bookmark_ids).update(</span>
+         is_archived=True, date_modified=timezone.now()
+     )
+ </pre></details>
+<details><summary>The 8 tests that run through it</summary><ul><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_archive</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_select_across</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_archive_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_handles_empty_bookmark_id</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_archive_bookmarks</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_archive_bookmarks_should_accept_mix_of_int_and_string_ids</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_archive_bookmarks_should_only_archive_specified_bookmarks</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_archive_bookmarks_should_only_archive_user_owned_bookmarks</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>112</span>
+<div>
+<h3>unarchive_bookmarks</h3>
+<code>.filter(owner=current_user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_unarchive_own_bookmarks</p>
+<details><summary>The deletion</summary><pre>@@ -109,7 +109,7 @@
+ def unarchive_bookmarks(bookmark_ids: [int | str], current_user: User):
+     sanitized_bookmark_ids = _sanitize_id_list(bookmark_ids)
+ 
+<span class="minus">-    Bookmark.objects.filter(owner=current_user, id__in=sanitized_bookmark_ids).update(</span>
+<span class="plus">+    Bookmark.objects.filter(id__in=sanitized_bookmark_ids).update(</span>
+         is_archived=False, date_modified=timezone.now()
+     )
+ </pre></details>
+<details><summary>The 6 tests that run through it</summary><ul><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_unarchive</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_unarchive_own_bookmarks</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_unarchive_bookmarks</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_unarchive_bookmarks_should_accept_mix_of_int_and_string_ids</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_unarchive_bookmarks_should_only_unarchive_specified_bookmarks</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_unarchive_bookmarks_should_only_unarchive_user_owned_bookmarks</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>120</span>
+<div>
+<h3>delete_bookmarks</h3>
+<code>.filter(owner=current_user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_delete_own_bookmarks</p>
+<details><summary>The deletion</summary><pre>@@ -117,7 +117,7 @@
+ def delete_bookmarks(bookmark_ids: [int | str], current_user: User):
+     sanitized_bookmark_ids = _sanitize_id_list(bookmark_ids)
+ 
+<span class="minus">-    Bookmark.objects.filter(owner=current_user, id__in=sanitized_bookmark_ids).delete()</span>
+<span class="plus">+    Bookmark.objects.filter(id__in=sanitized_bookmark_ids).delete()</span>
+ 
+ 
+ def tag_bookmarks(bookmark_ids: [int | str], tag_string: str, current_user: User):</pre></details>
+<details><summary>The 15 tests that run through it</summary><ul><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_archived_action_bulk_select_across_only_affects_archived_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_archived_action_bulk_select_across_respects_bundle</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_archived_action_bulk_select_across_respects_query</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_delete</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_select_across_ignores_page</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_delete_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_index_action_bulk_select_across_only_affects_active_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_index_action_bulk_select_across_respects_bundle</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_index_action_bulk_select_across_respects_query</li><li>bookmarks/tests/test_bookmark_assets.py::BookmarkAssetsTestCase::test_bulk_delete_bookmarks_deletes_asset_files</li><li>bookmarks/tests/test_bookmark_previews.py::BookmarkPreviewsTestCase::test_bulk_delete_bookmarks_deletes_preview_images</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_delete_bookmarks</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_delete_bookmarks_should_accept_mix_of_int_and_string_ids</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_delete_bookmarks_should_only_delete_specified_bookmarks</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_delete_bookmarks_should_only_delete_user_owned_bookmarks</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>126</span>
+<div>
+<h3>tag_bookmarks</h3>
+<code>.filter(owner=current_user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_tag_own_bookmarks</p>
+<details><summary>The deletion</summary><pre>@@ -123,7 +123,7 @@
+ def tag_bookmarks(bookmark_ids: [int | str], tag_string: str, current_user: User):
+     sanitized_bookmark_ids = _sanitize_id_list(bookmark_ids)
+     owned_bookmark_ids = Bookmark.objects.filter(
+<span class="minus">-        owner=current_user, id__in=sanitized_bookmark_ids</span>
+<span class="plus">+        id__in=sanitized_bookmark_ids</span>
+     ).values_list(&quot;id&quot;, flat=True)
+     tag_names = parse_tag_string(tag_string)
+     tags = get_or_create_tags(tag_names, current_user)</pre></details>
+<details><summary>The 8 tests that run through it</summary><ul><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_tag</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_tag_own_bookmarks</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_tag_bookmarks</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_tag_bookmarks_should_accept_mix_of_int_and_string_ids</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_tag_bookmarks_should_create_tags</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_tag_bookmarks_should_handle_existing_relationships</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_tag_bookmarks_should_only_tag_specified_bookmarks</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_tag_bookmarks_should_only_tag_user_owned_bookmarks</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>149</span>
+<div>
+<h3>untag_bookmarks</h3>
+<code>.filter(owner=current_user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_untag_own_bookmarks</p>
+<details><summary>The deletion</summary><pre>@@ -146,7 +146,7 @@
+ def untag_bookmarks(bookmark_ids: [int | str], tag_string: str, current_user: User):
+     sanitized_bookmark_ids = _sanitize_id_list(bookmark_ids)
+     owned_bookmark_ids = Bookmark.objects.filter(
+<span class="minus">-        owner=current_user, id__in=sanitized_bookmark_ids</span>
+<span class="plus">+        id__in=sanitized_bookmark_ids</span>
+     ).values_list(&quot;id&quot;, flat=True)
+     tag_names = parse_tag_string(tag_string)
+     tags = get_or_create_tags(tag_names, current_user)</pre></details>
+<details><summary>The 6 tests that run through it</summary><ul><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_untag</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_untag_own_bookmarks</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_untag_bookmarks</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_untag_bookmarks_should_accept_mix_of_int_and_string_ids</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_untag_bookmarks_should_only_tag_specified_bookmarks</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_untag_bookmarks_should_only_tag_user_owned_bookmarks</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>169</span>
+<div>
+<h3>mark_bookmarks_as_read</h3>
+<code>.filter(owner=current_user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_mark_as_read_own_bookmarks</p>
+<details><summary>The deletion</summary><pre>@@ -166,7 +166,7 @@
+ def mark_bookmarks_as_read(bookmark_ids: [int | str], current_user: User):
+     sanitized_bookmark_ids = _sanitize_id_list(bookmark_ids)
+ 
+<span class="minus">-    Bookmark.objects.filter(owner=current_user, id__in=sanitized_bookmark_ids).update(</span>
+<span class="plus">+    Bookmark.objects.filter(id__in=sanitized_bookmark_ids).update(</span>
+         unread=False, date_modified=timezone.now()
+     )
+ </pre></details>
+<details><summary>The 6 tests that run through it</summary><ul><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_mark_as_read</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_mark_as_read_own_bookmarks</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_mark_bookmarks_as_read</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_mark_bookmarks_as_read_should_accept_mix_of_int_and_string_ids</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_mark_bookmarks_as_read_should_only_update_specified_bookmarks</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_mark_bookmarks_as_read_should_only_update_user_owned_bookmarks</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>177</span>
+<div>
+<h3>mark_bookmarks_as_unread</h3>
+<code>.filter(owner=current_user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_mark_as_unread_own_bookmarks</p>
+<details><summary>The deletion</summary><pre>@@ -174,7 +174,7 @@
+ def mark_bookmarks_as_unread(bookmark_ids: [int | str], current_user: User):
+     sanitized_bookmark_ids = _sanitize_id_list(bookmark_ids)
+ 
+<span class="minus">-    Bookmark.objects.filter(owner=current_user, id__in=sanitized_bookmark_ids).update(</span>
+<span class="plus">+    Bookmark.objects.filter(id__in=sanitized_bookmark_ids).update(</span>
+         unread=True, date_modified=timezone.now()
+     )
+ </pre></details>
+<details><summary>The 6 tests that run through it</summary><ul><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_mark_as_unread</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_mark_as_unread_own_bookmarks</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_mark_bookmarks_as_unread</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_mark_bookmarks_as_unread_should_accept_mix_of_int_and_string_ids</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_mark_bookmarks_as_unread_should_only_update_specified_bookmarks</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_mark_bookmarks_as_unread_should_only_update_user_owned_bookmarks</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>185</span>
+<div>
+<h3>share_bookmarks</h3>
+<code>.filter(owner=current_user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_share_own_bookmarks</p>
+<details><summary>The deletion</summary><pre>@@ -182,7 +182,7 @@
+ def share_bookmarks(bookmark_ids: [int | str], current_user: User):
+     sanitized_bookmark_ids = _sanitize_id_list(bookmark_ids)
+ 
+<span class="minus">-    Bookmark.objects.filter(owner=current_user, id__in=sanitized_bookmark_ids).update(</span>
+<span class="plus">+    Bookmark.objects.filter(id__in=sanitized_bookmark_ids).update(</span>
+         shared=True, date_modified=timezone.now()
+     )
+ </pre></details>
+<details><summary>The 6 tests that run through it</summary><ul><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_share</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_share_own_bookmarks</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_share_bookmarks</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_share_bookmarks_should_accept_mix_of_int_and_string_ids</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_share_bookmarks_should_only_update_specified_bookmarks</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_share_bookmarks_should_only_update_user_owned_bookmarks</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>193</span>
+<div>
+<h3>unshare_bookmarks</h3>
+<code>.filter(owner=current_user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_unshare_own_bookmarks</p>
+<details><summary>The deletion</summary><pre>@@ -190,7 +190,7 @@
+ def unshare_bookmarks(bookmark_ids: [int | str], current_user: User):
+     sanitized_bookmark_ids = _sanitize_id_list(bookmark_ids)
+ 
+<span class="minus">-    Bookmark.objects.filter(owner=current_user, id__in=sanitized_bookmark_ids).update(</span>
+<span class="plus">+    Bookmark.objects.filter(id__in=sanitized_bookmark_ids).update(</span>
+         shared=False, date_modified=timezone.now()
+     )
+ </pre></details>
+<details><summary>The 6 tests that run through it</summary><ul><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_unshare</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_unshare_own_bookmarks</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_unshare_bookmarks</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_unshare_bookmarks_should_accept_mix_of_int_and_string_ids</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_unshare_bookmarks_should_only_update_specified_bookmarks</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_unshare_bookmarks_should_only_update_user_owned_bookmarks</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>201</span>
+<div>
+<h3>refresh_bookmarks_metadata</h3>
+<code>.filter(owner=current_user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_refresh_bookmarks_metadata_should_only_refresh_user_owned_bookmarks</p>
+<details><summary>The deletion</summary><pre>@@ -198,7 +198,7 @@
+ def refresh_bookmarks_metadata(bookmark_ids: [int | str], current_user: User):
+     sanitized_bookmark_ids = _sanitize_id_list(bookmark_ids)
+     owned_bookmarks = Bookmark.objects.filter(
+<span class="minus">-        owner=current_user, id__in=sanitized_bookmark_ids</span>
+<span class="plus">+        id__in=sanitized_bookmark_ids</span>
+     )
+ 
+     for bookmark in owned_bookmarks:</pre></details>
+<details><summary>The 4 tests that run through it</summary><ul><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_refresh_bookmarks_metadata</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_refresh_bookmarks_metadata_should_accept_mix_of_int_and_string_ids</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_refresh_bookmarks_metadata_should_only_refresh_specified_bookmarks</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_refresh_bookmarks_metadata_should_only_refresh_user_owned_bookmarks</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>212</span>
+<div>
+<h3>create_html_snapshots</h3>
+<code>.filter(owner=current_user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_create_html_snapshots_should_only_create_for_user_owned_bookmarks</p>
+<details><summary>The deletion</summary><pre>@@ -209,7 +209,7 @@
+ def create_html_snapshots(bookmark_ids: list[int | str], current_user: User):
+     sanitized_bookmark_ids = _sanitize_id_list(bookmark_ids)
+     owned_bookmarks = Bookmark.objects.filter(
+<span class="minus">-        owner=current_user, id__in=sanitized_bookmark_ids</span>
+<span class="plus">+        id__in=sanitized_bookmark_ids</span>
+     )
+ 
+     tasks.create_html_snapshots(owned_bookmarks)</pre></details>
+<details><summary>The 4 tests that run through it</summary><ul><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_create_html_snapshots</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_create_html_snapshots_should_accept_mix_of_int_and_string_ids</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_create_html_snapshots_should_only_create_for_specified_bookmarks</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_create_html_snapshots_should_only_create_for_user_owned_bookmarks</li></ul></details>
+</div>
+</article>
+</section>
+<section class="only-caught">
+<h2>bookmarks/services/bundles.py</h2>
+<article class="caught">
+<span>9</span>
+<div>
+<h3>create_bundle</h3>
+<code>.filter(owner=current_user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_bundles_new_view.py::BundleNewViewTestCase::test_incrementing_order_ignores_other_user_bookmark</p>
+<details><summary>The deletion</summary><pre>@@ -6,7 +6,7 @@
+ def create_bundle(bundle: BookmarkBundle, current_user: User):
+     bundle.owner = current_user
+     if bundle.order is None:
+<span class="minus">-        max_order_result = BookmarkBundle.objects.filter(owner=current_user).aggregate(</span>
+<span class="plus">+        max_order_result = BookmarkBundle.objects.filter().aggregate(</span>
+             Max(&quot;order&quot;, default=-1)
+         )
+         bundle.order = max_order_result[&quot;order__max&quot;] + 1</pre></details>
+<details><summary>The 6 tests that run through it</summary><ul><li>bookmarks/tests/test_bundles_api.py::BundlesApiTestCase::test_create_bundle</li><li>bookmarks/tests/test_bundles_api.py::BundlesApiTestCase::test_create_bundle_auto_increments_order</li><li>bookmarks/tests/test_bundles_api.py::BundlesApiTestCase::test_create_bundle_fields_can_be_empty</li><li>bookmarks/tests/test_bundles_new_view.py::BundleNewViewTestCase::test_incrementing_order_ignores_other_user_bookmark</li><li>bookmarks/tests/test_bundles_new_view.py::BundleNewViewTestCase::test_should_create_new_bundle</li><li>bookmarks/tests/test_bundles_new_view.py::BundleNewViewTestCase::test_should_increment_order_for_subsequent_bundles</li></ul></details>
+</div>
+</article>
+</section>
+<section class="only-gap">
+<h2>bookmarks/services/importer.py</h2>
+<article class="gap">
+<span>33</span>
+<div>
+<h3>TagCache.__init__</h3>
+<code>.filter(<del>owner=user</del>)</code>
+<p><b>Missed.</b> 27 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -30,7 +30,7 @@
+         self.user = user
+         self.cache = dict()
+         # Init cache with all existing tags for that user
+<span class="minus">-        tags = Tag.objects.filter(owner=user)</span>
+<span class="plus">+        tags = Tag.objects.filter()</span>
+         for tag in tags:
+             self.put(tag)
+ </pre></details>
+<details><summary>The 27 tests that run through it</summary><ul><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_archived_state</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_create_missing_tags</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_create_missing_tags_does_not_duplicate_tags</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_generate_normalized_url</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_ignore_long_tag_names</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_import</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_import_invalid_bookmark_does_not_associate_tags</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_import_skips_adding_tags_from_duplicate_urls</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_import_skips_duplicate_urls</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_import_tags</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_import_with_some_invalid_bookmarks</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_keep_description_if_imported_bookmark_has_empty_description</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_keep_title_if_imported_bookmark_has_empty_title</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_notes</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_private_flag</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_replace_whitespace_in_tag_names</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_schedule_favicon_loading</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_schedule_preview_loading</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_should_append_tags_to_bookmark_when_reimporting_with_different_tags</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_synchronize</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_synchronize_compares_by_normalized_url</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_use_add_date_when_no_last_modified</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_use_current_date_when_no_add_date</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_validate_empty_or_missing_bookmark_url</li><li>bookmarks/tests/test_settings_import_view.py::SettingsImportViewTestCase::test_should_import_successfully</li><li>bookmarks/tests/test_settings_import_view.py::SettingsImportViewTestCase::test_should_respect_map_private_flag_option</li><li>bookmarks/tests/test_settings_import_view.py::SettingsImportViewTestCase::test_should_show_respective_hints_if_not_all_bookmarks_were_imported_successfully</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>145</span>
+<div>
+<h3>_import_batch</h3>
+<code><del>.filter(owner=user)</del></code>
+<p><b>Missed.</b> 25 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -142,7 +142,7 @@
+         bookmark.href_normalized for bookmark in netscape_bookmarks
+     ]
+     existing_bookmarks = Bookmark.objects.filter(
+<span class="minus">-        owner=user, url_normalized__in=normalized_batch_urls</span>
+<span class="plus">+        url_normalized__in=normalized_batch_urls</span>
+     )
+ 
+     # Create or update bookmarks from parsed Netscape bookmarks</pre></details>
+<details><summary>The 25 tests that run through it</summary><ul><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_archived_state</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_create_missing_tags</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_create_missing_tags_does_not_duplicate_tags</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_generate_normalized_url</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_ignore_long_tag_names</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_import</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_import_invalid_bookmark_does_not_associate_tags</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_import_skips_adding_tags_from_duplicate_urls</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_import_skips_duplicate_urls</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_import_tags</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_import_with_some_invalid_bookmarks</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_keep_description_if_imported_bookmark_has_empty_description</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_keep_title_if_imported_bookmark_has_empty_title</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_notes</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_private_flag</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_replace_whitespace_in_tag_names</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_should_append_tags_to_bookmark_when_reimporting_with_different_tags</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_synchronize</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_synchronize_compares_by_normalized_url</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_use_add_date_when_no_last_modified</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_use_current_date_when_no_add_date</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_validate_empty_or_missing_bookmark_url</li><li>bookmarks/tests/test_settings_import_view.py::SettingsImportViewTestCase::test_should_import_successfully</li><li>bookmarks/tests/test_settings_import_view.py::SettingsImportViewTestCase::test_should_respect_map_private_flag_option</li><li>bookmarks/tests/test_settings_import_view.py::SettingsImportViewTestCase::test_should_show_respective_hints_if_not_all_bookmarks_were_imported_successfully</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>223</span>
+<div>
+<h3>_import_batch</h3>
+<code><del>.filter(owner=user)</del></code>
+<p><b>Missed.</b> 25 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -220,7 +220,7 @@
+     # In Django 3, bulk_create does not return the auto-generated IDs when bulk inserting,
+     # so we have to reload the inserted bookmarks, and match them to the parsed bookmarks by URL
+     existing_bookmarks = Bookmark.objects.filter(
+<span class="minus">-        owner=user, url_normalized__in=normalized_batch_urls</span>
+<span class="plus">+        url_normalized__in=normalized_batch_urls</span>
+     )
+ 
+     BookmarkToTagRelationShip = Bookmark.tags.through</pre></details>
+<details><summary>The 25 tests that run through it</summary><ul><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_archived_state</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_create_missing_tags</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_create_missing_tags_does_not_duplicate_tags</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_generate_normalized_url</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_ignore_long_tag_names</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_import</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_import_invalid_bookmark_does_not_associate_tags</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_import_skips_adding_tags_from_duplicate_urls</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_import_skips_duplicate_urls</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_import_tags</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_import_with_some_invalid_bookmarks</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_keep_description_if_imported_bookmark_has_empty_description</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_keep_title_if_imported_bookmark_has_empty_title</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_notes</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_private_flag</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_replace_whitespace_in_tag_names</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_should_append_tags_to_bookmark_when_reimporting_with_different_tags</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_synchronize</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_synchronize_compares_by_normalized_url</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_use_add_date_when_no_last_modified</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_use_current_date_when_no_add_date</li><li>bookmarks/tests/test_importer.py::ImporterTestCase::test_validate_empty_or_missing_bookmark_url</li><li>bookmarks/tests/test_settings_import_view.py::SettingsImportViewTestCase::test_should_import_successfully</li><li>bookmarks/tests/test_settings_import_view.py::SettingsImportViewTestCase::test_should_respect_map_private_flag_option</li><li>bookmarks/tests/test_settings_import_view.py::SettingsImportViewTestCase::test_should_show_respective_hints_if_not_all_bookmarks_were_imported_successfully</li></ul></details>
+</div>
+</article>
+</section>
+<section class="only-gap">
+<h2>bookmarks/services/tags.py</h2>
+<article class="gap">
+<span>20</span>
+<div>
+<h3>get_or_create_tag</h3>
+<code>.get(<del>owner=user</del>)</code>
+<p><b>Missed.</b> 57 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -17,7 +17,7 @@
+ 
+ def get_or_create_tag(name: str, user: User):
+     try:
+<span class="minus">-        return Tag.objects.get(name__iexact=name, owner=user)</span>
+<span class="plus">+        return Tag.objects.get(name__iexact=name, )</span>
+     except Tag.DoesNotExist:
+         tag = Tag(name=name, owner=user)
+         tag.date_added = timezone.now()</pre></details>
+<details><summary>The 57 tests that run through it</summary><ul><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_tag</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_untag</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_tag_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_untag_own_bookmarks</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_edit_bookmark</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_edit_shared_state</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_edit_unread_state</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_not_redirect_to_external_url</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_prevent_duplicate_urls</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_redirect_to_bookmark_index_by_default</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_redirect_to_return_url</li><li>bookmarks/tests/test_bookmark_new_view.py::BookmarkNewViewTestCase::test_auto_close_should_redirect_to_close_view</li><li>bookmarks/tests/test_bookmark_new_view.py::BookmarkNewViewTestCase::test_should_create_new_bookmark</li><li>bookmarks/tests/test_bookmark_new_view.py::BookmarkNewViewTestCase::test_should_create_new_shared_bookmark</li><li>bookmarks/tests/test_bookmark_new_view.py::BookmarkNewViewTestCase::test_should_create_new_unread_bookmark</li><li>bookmarks/tests/test_bookmark_new_view.py::BookmarkNewViewTestCase::test_should_not_redirect_to_external_url</li><li>bookmarks/tests/test_bookmark_new_view.py::BookmarkNewViewTestCase::test_should_redirect_to_index_view</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_archived_bookmark</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_replaces_whitespace_in_tag_names</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_should_add_tags_from_auto_tagging</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_with_same_url_updates_existing_bookmark</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_patch_bookmark</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_patch_bookmark_adds_tags_from_auto_tagging</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_patch_with_empty_payload_does_not_modify_bookmark</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_update_bookmark_adds_tags_from_auto_tagging</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_update_bookmark_with_minimal_payload_does_not_modify_bookmark</li><li>bookmarks/tests/test_bookmarks_api_permissions.py::BookmarksApiPermissionsTestCase::test_create_bookmark_requires_authentication</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_create_should_add_tags_from_auto_tagging</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_create_should_create_web_archive_snapshot</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_create_should_load_favicon</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_create_should_load_html_snapshot</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_create_should_not_load_html_snapshot_when_disabled</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_create_should_not_load_html_snapshot_when_setting_is_disabled</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_tag_bookmarks</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_tag_bookmarks_should_accept_mix_of_int_and_string_ids</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_tag_bookmarks_should_create_tags</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_tag_bookmarks_should_handle_existing_relationships</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_tag_bookmarks_should_only_tag_specified_bookmarks</li><li>bookmarks/tests/test_bookmarks_service.py::BookmarkServiceTestCase::test_tag_bookmarks_should_only_tag_user_owned_bookmarks</li><li>and 17 more</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>28</span>
+<div>
+<h3>get_or_create_tag</h3>
+<code>.filter(<del>owner=user</del>)</code>
+<p><b>Missed.</b> 1 test runs through this check. Without it, it still passes.</p>
+<details><summary>The deletion</summary><pre>@@ -25,7 +25,7 @@
+         return tag
+     except Tag.MultipleObjectsReturned:
+         # Legacy databases might contain duplicate tags with different capitalization
+<span class="minus">-        first_tag = Tag.objects.filter(name__iexact=name, owner=user).first()</span>
+<span class="plus">+        first_tag = Tag.objects.filter(name__iexact=name, ).first()</span>
+         message = (
+             f&quot;Found multiple tags for the name &#x27;{name}&#x27; with different capitalization. &quot;
+             f&quot;Using the first tag with the name &#x27;{first_tag.name}&#x27;. &quot;</pre></details>
+<details><summary>The test that runs through it</summary><ul><li>bookmarks/tests/test_tags_service.py::TagServiceTestCase::test_get_or_create_tag_should_handle_legacy_dbs_with_existing_duplicates</li></ul></details>
+</div>
+</article>
+</section>
+<section class="only-caught">
+<h2>bookmarks/services/tasks.py</h2>
+<article class="caught">
+<span>370</span>
+<div>
+<h3>create_missing_html_snapshots</h3>
+<code>.filter(owner=user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_bookmarks_tasks.py::BookmarkTasksTestCase::test_create_missing_html_snapshots_respects_current_user</p>
+<details><summary>The deletion</summary><pre>@@ -367,7 +367,7 @@
+     if not is_html_snapshot_feature_active():
+         return 0
+ 
+<span class="minus">-    bookmarks_without_snapshots = Bookmark.objects.filter(owner=user).exclude(</span>
+<span class="plus">+    bookmarks_without_snapshots = Bookmark.objects.filter().exclude(</span>
+         bookmarkasset__asset_type=BookmarkAsset.TYPE_SNAPSHOT,
+         bookmarkasset__status__in=[
+             BookmarkAsset.STATUS_PENDING,</pre></details>
+<details><summary>The 2 tests that run through it</summary><ul><li>bookmarks/tests/test_bookmarks_tasks.py::BookmarkTasksTestCase::test_create_missing_html_snapshots</li><li>bookmarks/tests/test_bookmarks_tasks.py::BookmarkTasksTestCase::test_create_missing_html_snapshots_respects_current_user</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>377</span>
+<div>
+<h3>create_missing_html_snapshots</h3>
+<code>.filter(owner=user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_bookmarks_tasks.py::BookmarkTasksTestCase::test_create_missing_html_snapshots_respects_current_user</p>
+<details><summary>The deletion</summary><pre>@@ -374,7 +374,7 @@
+             BookmarkAsset.STATUS_COMPLETE,
+         ],
+     )
+<span class="minus">-    bookmarks_without_snapshots |= Bookmark.objects.filter(owner=user).exclude(</span>
+<span class="plus">+    bookmarks_without_snapshots |= Bookmark.objects.filter().exclude(</span>
+         bookmarkasset__asset_type=BookmarkAsset.TYPE_SNAPSHOT
+     )
+ </pre></details>
+<details><summary>The 2 tests that run through it</summary><ul><li>bookmarks/tests/test_bookmarks_tasks.py::BookmarkTasksTestCase::test_create_missing_html_snapshots</li><li>bookmarks/tests/test_bookmarks_tasks.py::BookmarkTasksTestCase::test_create_missing_html_snapshots_respects_current_user</li></ul></details>
+</div>
+</article>
+</section>
+<section class="only-caught">
+<h2>bookmarks/settings/base.py</h2>
+<article class="caught">
+<span>150</span>
+<div>
+<h3>&lt;module&gt;</h3>
+<code>&quot;rest_framework.permissions.IsAuthenticated&quot;</code>
+<p><b>Caught</b> by bookmarks/tests/test_auth_api.py::AuthApiTestCase::test_auth_with_unknown_keyword</p>
+<details><summary>The deletion</summary><pre>@@ -147,7 +147,7 @@
+         &quot;bookmarks.api.auth.LinkdingTokenAuthentication&quot;,
+         &quot;rest_framework.authentication.SessionAuthentication&quot;,
+     ],
+<span class="minus">-    &quot;DEFAULT_PERMISSION_CLASSES&quot;: [&quot;rest_framework.permissions.IsAuthenticated&quot;],</span>
+<span class="plus">+    &quot;DEFAULT_PERMISSION_CLASSES&quot;: [],</span>
+     &quot;DEFAULT_PAGINATION_CLASS&quot;: &quot;rest_framework.pagination.LimitOffsetPagination&quot;,
+     &quot;PAGE_SIZE&quot;: 100,
+ }</pre></details>
+<details><summary>The 137 tests that run through it</summary><ul><li>bookmarks/tests/test_auth_api.py::AuthApiTestCase::test_auth_with_bearer_keyword</li><li>bookmarks/tests/test_auth_api.py::AuthApiTestCase::test_auth_with_token_keyword</li><li>bookmarks/tests/test_auth_api.py::AuthApiTestCase::test_auth_with_unknown_keyword</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_detail</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_detail_only_returns_asset_for_own_bookmarks</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_detail_requires_authentication</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_download_only_returns_asset_for_own_bookmarks</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_download_requires_authentication</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_download_with_missing_file</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_download_with_snapshot_asset</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_download_with_uploaded_asset</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_list</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_list_only_returns_assets_for_own_bookmarks</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_list_requires_authentication</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_delete_asset</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_delete_asset_only_works_for_own_bookmarks</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_delete_asset_requires_authentication</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_upload_asset</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_upload_asset_disabled</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_upload_asset_only_works_for_own_bookmarks</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_upload_asset_requires_authentication</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_upload_asset_with_missing_file</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_archive</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_can_only_access_own_bookmarks</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_check_ignore_cache</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_check_returns_bookmark_if_url_is_bookmarked</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_check_returns_bookmark_using_normalized_url</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_check_returns_matching_auto_tags</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_check_returns_no_auto_tags_if_none_configured</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_check_returns_no_bookmark_if_url_is_not_bookmarked</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_check_returns_scraped_metadata_if_url_is_bookmarked</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_check_returns_scraped_metadata_if_url_is_not_bookmarked</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_archived_bookmark</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_creates_html_snapshot_by_default</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_does_not_create_html_snapshot_if_disabled</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_does_not_enhance_with_metadata_if_scraping_is_disabled</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_enhances_with_metadata_by_default</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_is_not_archived_by_default</li><li>bookmarks/tests/test_bookmarks_api.py::BookmarksApiTestCase::test_create_bookmark_is_not_shared_by_default</li><li>and 97 more</li></ul></details>
+</div>
+</article>
+</section>
+<section class="only-caught">
+<h2>bookmarks/views/access.py</h2>
+<article class="caught">
+<span>30</span>
+<div>
+<h3>bookmark_write</h3>
+<code>.get(owner=request.user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_archive_own_bookmarks</p>
+<details><summary>The deletion</summary><pre>@@ -27,7 +27,7 @@
+ 
+ def bookmark_write(request: HttpRequest, bookmark_id: int | str):
+     try:
+<span class="minus">-        return Bookmark.objects.get(pk=bookmark_id, owner=request.user)</span>
+<span class="plus">+        return Bookmark.objects.get(pk=bookmark_id, )</span>
+     except Bookmark.DoesNotExist:
+         raise Http404(&quot;Bookmark does not exist&quot;) from None
+ </pre></details>
+<details><summary>The 45 tests that run through it</summary><ul><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_archive_should_archive_bookmark</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_archive_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_create_html_snapshot_for_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_unshare_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_update_own_bookmark_state</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_upload_asset_for_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_create_html_snapshot</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_delete_can_only_delete_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_delete_should_delete_bookmark</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_mark_as_read</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_unarchive_can_only_archive_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_unarchive_should_unarchive_bookmark</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_unshare_should_unshare_bookmark</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_update_state</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_upload_asset</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_upload_asset_without_file</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_detail</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_detail_only_returns_asset_for_own_bookmarks</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_download_only_returns_asset_for_own_bookmarks</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_download_with_missing_file</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_download_with_snapshot_asset</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_download_with_uploaded_asset</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_list</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_asset_list_only_returns_assets_for_own_bookmarks</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_delete_asset</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_delete_asset_only_works_for_own_bookmarks</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_upload_asset</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_upload_asset_only_works_for_own_bookmarks</li><li>bookmarks/tests/test_bookmark_assets_api.py::BookmarkAssetsApiTestCase::test_upload_asset_with_missing_file</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_can_only_edit_own_bookmarks</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_edit_bookmark</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_edit_shared_state</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_edit_unread_state</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_hide_notes_if_there_are_no_notes</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_not_redirect_to_external_url</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_prefill_bookmark_form_fields</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_prevent_duplicate_normalized_urls</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_prevent_duplicate_urls</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_redirect_to_bookmark_index_by_default</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_redirect_to_return_url</li><li>and 5 more</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>41</span>
+<div>
+<h3>bundle_write</h3>
+<code>.get(owner=request.user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_bundles_edit_view.py::BundleEditViewTestCase::test_should_not_allow_editing_other_users_bundles</p>
+<details><summary>The deletion</summary><pre>@@ -38,7 +38,7 @@
+ 
+ def bundle_write(request: HttpRequest, bundle_id: int | str):
+     try:
+<span class="minus">-        return BookmarkBundle.objects.get(pk=bundle_id, owner=request.user)</span>
+<span class="plus">+        return BookmarkBundle.objects.get(pk=bundle_id, )</span>
+     except BookmarkBundle.DoesNotExist, ValueError:
+         raise Http404(&quot;Bundle does not exist&quot;) from None
+ </pre></details>
+<details><summary>The 19 tests that run through it</summary><ul><li>bookmarks/tests/test_bundles_edit_view.py::BundleEditViewTestCase::test_should_edit_bundle</li><li>bookmarks/tests/test_bundles_edit_view.py::BundleEditViewTestCase::test_should_not_allow_editing_other_users_bundles</li><li>bookmarks/tests/test_bundles_edit_view.py::BundleEditViewTestCase::test_should_render_edit_form_with_prefilled_fields</li><li>bookmarks/tests/test_bundles_edit_view.py::BundleEditViewTestCase::test_should_return_422_with_invalid_form</li><li>bookmarks/tests/test_bundles_edit_view.py::BundleEditViewTestCase::test_should_show_correct_preview</li><li>bookmarks/tests/test_bundles_edit_view.py::BundleEditViewTestCase::test_should_show_correct_preview_after_posting_invalid_data</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_can_only_move_user_owned_bundles</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_move_bundle</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_move_bundle_only_affects_own_bundles</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_move_bundle_response</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_remove_bundle</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_remove_bundle_updates_order</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_remove_non_existing_bundle</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_remove_other_user_bundle</li><li>bookmarks/tests/test_bundles_new_view.py::BundleNewViewTestCase::test_should_not_prefill_when_editing_existing_bundle</li><li>bookmarks/tests/test_feeds.py::FeedsTestCase::test_with_bundle</li><li>bookmarks/tests/test_feeds.py::FeedsTestCase::test_with_bundle_not_owned_by_user</li><li>bookmarks/tests/test_feeds.py::FeedsTestCase::test_with_invalid_bundle_id</li><li>bookmarks/tests/test_feeds.py::FeedsTestCase::test_with_non_numeric_bundle_id</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>58</span>
+<div>
+<h3>asset_write</h3>
+<code>.get(bookmark__owner=request.user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_remove_own_asset</p>
+<details><summary>The deletion</summary><pre>@@ -55,7 +55,7 @@
+ 
+ def asset_write(request: HttpRequest, asset_id: int | str):
+     try:
+<span class="minus">-        return BookmarkAsset.objects.get(pk=asset_id, bookmark__owner=request.user)</span>
+<span class="plus">+        return BookmarkAsset.objects.get(pk=asset_id, )</span>
+     except BookmarkAsset.DoesNotExist:
+         raise Http404(&quot;Asset does not exist&quot;) from None
+ </pre></details>
+<details><summary>The 2 tests that run through it</summary><ul><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_remove_own_asset</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_remove_asset</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>65</span>
+<div>
+<h3>toast_write</h3>
+<code>.get(owner=request.user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_toasts_view.py::ToastsViewTestCase::test_acknowledge_toast_should_not_acknowledge_other_users_toast</p>
+<details><summary>The deletion</summary><pre>@@ -62,7 +62,7 @@
+ 
+ def toast_write(request: HttpRequest, toast_id: int | str):
+     try:
+<span class="minus">-        return Toast.objects.get(pk=toast_id, owner=request.user)</span>
+<span class="plus">+        return Toast.objects.get(pk=toast_id, )</span>
+     except Toast.DoesNotExist:
+         raise Http404(&quot;Toast does not exist&quot;) from None
+ </pre></details>
+<details><summary>The 4 tests that run through it</summary><ul><li>bookmarks/tests/test_toasts_view.py::ToastsViewTestCase::test_acknowledge_toast</li><li>bookmarks/tests/test_toasts_view.py::ToastsViewTestCase::test_acknowledge_toast_should_not_acknowledge_other_users_toast</li><li>bookmarks/tests/test_toasts_view.py::ToastsViewTestCase::test_acknowledge_toast_should_redirect_to_index_by_default</li><li>bookmarks/tests/test_toasts_view.py::ToastsViewTestCase::test_acknowledge_toast_should_redirect_to_return_url</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>72</span>
+<div>
+<h3>api_token_write</h3>
+<code>.get(user=request.user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_settings_integrations_view.py::SettingsIntegrationsViewTestCase::test_delete_api_token_wrong_user</p>
+<details><summary>The deletion</summary><pre>@@ -69,6 +69,6 @@
+ 
+ def api_token_write(request: HttpRequest, token_id: int | str):
+     try:
+<span class="minus">-        return ApiToken.objects.get(id=token_id, user=request.user)</span>
+<span class="plus">+        return ApiToken.objects.get(id=token_id, )</span>
+     except ApiToken.DoesNotExist, ValueError:
+         raise Http404(&quot;API token does not exist&quot;) from None</pre></details>
+<details><summary>The 2 tests that run through it</summary><ul><li>bookmarks/tests/test_settings_integrations_view.py::SettingsIntegrationsViewTestCase::test_delete_api_token</li><li>bookmarks/tests/test_settings_integrations_view.py::SettingsIntegrationsViewTestCase::test_delete_api_token_wrong_user</li></ul></details>
+</div>
+</article>
+</section>
+<section>
+<h2>bookmarks/views/bookmarks.py</h2>
+<article class="caught">
+<span>42</span>
+<div>
+<h3>index</h3>
+<code>@login_required</code>
+<p><b>Caught</b> by bookmarks/tests/test_auth_proxy_support.py::AuthProxySupportTest::test_auth_proxy_is_disabled_by_default</p>
+<details><summary>The deletion</summary><pre>@@ -39,7 +39,6 @@
+ from bookmarks.views import access, contexts, turbo
+ 
+ 
+<span class="minus">-@login_required</span>
+ def index(request: HttpRequest):
+     if request.method == &quot;POST&quot;:
+         return search_action(request)</pre></details>
+<details><summary>The 79 tests that run through it</summary><ul><li>bookmarks/tests/test_auth_proxy_support.py::AuthProxySupportTest::test_auth_proxy_authentication</li><li>bookmarks/tests/test_auth_proxy_support.py::AuthProxySupportTest::test_auth_proxy_is_disabled_by_default</li><li>bookmarks/tests/test_auth_proxy_support.py::AuthProxySupportTest::test_auth_proxy_with_custom_header</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_index_action_redirects_to_index_with_query_params</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_access</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_actions_visibility</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_asset_actions_visibility</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_asset_file_size</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_asset_list</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_asset_list_actions_visibility</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_asset_list_actions_visibility_with_uploads_disabled</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_asset_list_actions_visibility_without_snapshots_enabled</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_asset_list_visibility</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_asset_status</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_asset_without_file</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_create_snapshot_is_disabled_when_having_pending_asset</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_date_added</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_delete_button</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_description</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_displays_title</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_edit_link</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_internet_archive_link_with_fallback_url</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_internet_archive_link_with_snapshot_url</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_notes</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_preview_image</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_reader_mode_link</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_status</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_status_visibility</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_tags</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_weblinks_respect_target_setting</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_website_link</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_not_redirect_to_external_url</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_redirect_to_bookmark_index_by_default</li><li>bookmarks/tests/test_bookmark_index_view.py::BookmarkIndexViewTestCase::test_allowed_bulk_actions</li><li>bookmarks/tests/test_bookmark_index_view.py::BookmarkIndexViewTestCase::test_allowed_bulk_actions_with_html_snapshot_enabled</li><li>bookmarks/tests/test_bookmark_index_view.py::BookmarkIndexViewTestCase::test_allowed_bulk_actions_with_sharing_and_html_snapshot_enabled</li><li>bookmarks/tests/test_bookmark_index_view.py::BookmarkIndexViewTestCase::test_allowed_bulk_actions_with_sharing_enabled</li><li>bookmarks/tests/test_bookmark_index_view.py::BookmarkIndexViewTestCase::test_apply_search_preferences</li><li>bookmarks/tests/test_bookmark_index_view.py::BookmarkIndexViewTestCase::test_bulk_edit_respects_search_options</li><li>bookmarks/tests/test_bookmark_index_view.py::BookmarkIndexViewTestCase::test_does_not_include_rss_feed</li><li>and 39 more</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>81</span>
+<div>
+<h3>archived</h3>
+<code><del>@login_required</del></code>
+<p><b>Missed.</b> 27 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -78,7 +78,6 @@
+     return render_bookmarks_update(request, bookmark_list, tag_cloud, details)
+ 
+ 
+<span class="minus">-@login_required</span>
+ def archived(request: HttpRequest):
+     if request.method == &quot;POST&quot;:
+         return search_action(request)</pre></details>
+<details><summary>The 27 tests that run through it</summary><ul><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_archived_action_redirects_to_archived_with_query_params</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_allowed_bulk_actions</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_allowed_bulk_actions_with_html_snapshot_enabled</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_allowed_bulk_actions_with_sharing_and_html_snapshot_enabled</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_allowed_bulk_actions_with_sharing_enabled</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_apply_search_preferences</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_bulk_edit_respects_search_options</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_does_not_include_rss_feed</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_edit_link_return_url_respects_search_options</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_encode_search_params</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_hide_bundles_when_enabled_in_profile</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_save_search_preferences</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_display_search_terms_from_query_as_selected_tags_in_lax_mode</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_display_selected_tags_from_query</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_list_archived_and_user_owned_bookmarks</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_list_bookmarks_and_tags_for_search_preferences</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_list_bookmarks_matching_bundle</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_list_bookmarks_matching_query</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_list_tags_for_archived_and_user_owned_bookmarks</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_list_tags_for_bookmarks_matching_bundle</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_list_tags_for_bookmarks_matching_query</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_not_display_search_terms_from_query_as_selected_tags_in_strict_mode</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_open_bookmarks_in_new_page_by_default</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_open_bookmarks_in_same_page_if_specified_in_user_profile</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_turbo_frame_details_modal_renders_details_modal_update</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_url_encode_bookmark_actions_url</li><li>bookmarks/tests/test_bookmark_archived_view_performance.py::BookmarkArchivedViewPerformanceTestCase::test_should_not_increase_number_of_queries_per_bookmark</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>198</span>
+<div>
+<h3>search_action</h3>
+<code><del>if not request.user.is_authenticated</del></code>
+<p><b>Missed.</b> 3 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -195,8 +195,6 @@
+ 
+ def search_action(request: HttpRequest):
+     if &quot;save&quot; in request.POST:
+<span class="minus">-        if not request.user.is_authenticated:</span>
+<span class="minus">-            return HttpResponseForbidden()</span>
+         search = BookmarkSearch.from_request(request, request.POST)
+         request.user_profile.search_preferences = search.preferences_dict
+         request.user_profile.save()</pre></details>
+<details><summary>The 3 tests that run through it</summary><ul><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_save_search_preferences</li><li>bookmarks/tests/test_bookmark_index_view.py::BookmarkIndexViewTestCase::test_save_search_preferences</li><li>bookmarks/tests/test_bookmark_shared_view.py::BookmarkSharedViewTestCase::test_save_search_preferences</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>221</span>
+<div>
+<h3>new</h3>
+<code><del>@login_required</del></code>
+<p><b>Missed.</b> 20 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -218,7 +218,6 @@
+     return tag_string.replace(&quot; &quot;, &quot;,&quot;)
+ 
+ 
+<span class="minus">-@login_required</span>
+ def new(request: HttpRequest):
+     form = BookmarkForm(request)
+     if request.method == &quot;POST&quot; and form.is_valid():</pre></details>
+<details><summary>The 20 tests that run through it</summary><ul><li>bookmarks/tests/test_bookmark_new_view.py::BookmarkNewViewTestCase::test_auto_close_should_redirect_to_close_view</li><li>bookmarks/tests/test_bookmark_new_view.py::BookmarkNewViewTestCase::test_should_check_shared_when_configured_in_profile</li><li>bookmarks/tests/test_bookmark_new_view.py::BookmarkNewViewTestCase::test_should_check_unread_when_configured_in_profile</li><li>bookmarks/tests/test_bookmark_new_view.py::BookmarkNewViewTestCase::test_should_create_new_bookmark</li><li>bookmarks/tests/test_bookmark_new_view.py::BookmarkNewViewTestCase::test_should_create_new_shared_bookmark</li><li>bookmarks/tests/test_bookmark_new_view.py::BookmarkNewViewTestCase::test_should_create_new_unread_bookmark</li><li>bookmarks/tests/test_bookmark_new_view.py::BookmarkNewViewTestCase::test_should_enable_auto_close_when_specified_in_url_parameter</li><li>bookmarks/tests/test_bookmark_new_view.py::BookmarkNewViewTestCase::test_should_not_check_shared_by_default</li><li>bookmarks/tests/test_bookmark_new_view.py::BookmarkNewViewTestCase::test_should_not_check_unread_by_default</li><li>bookmarks/tests/test_bookmark_new_view.py::BookmarkNewViewTestCase::test_should_not_enable_auto_close_when_not_specified_in_url_parameter</li><li>bookmarks/tests/test_bookmark_new_view.py::BookmarkNewViewTestCase::test_should_not_redirect_to_external_url</li><li>bookmarks/tests/test_bookmark_new_view.py::BookmarkNewViewTestCase::test_should_prefill_description_from_url_parameter</li><li>bookmarks/tests/test_bookmark_new_view.py::BookmarkNewViewTestCase::test_should_prefill_notes_from_url_parameter</li><li>bookmarks/tests/test_bookmark_new_view.py::BookmarkNewViewTestCase::test_should_prefill_tags_from_url_parameter</li><li>bookmarks/tests/test_bookmark_new_view.py::BookmarkNewViewTestCase::test_should_prefill_title_from_url_parameter</li><li>bookmarks/tests/test_bookmark_new_view.py::BookmarkNewViewTestCase::test_should_prefill_url_from_url_parameter</li><li>bookmarks/tests/test_bookmark_new_view.py::BookmarkNewViewTestCase::test_should_redirect_to_index_view</li><li>bookmarks/tests/test_bookmark_new_view.py::BookmarkNewViewTestCase::test_should_respect_share_profile_setting</li><li>bookmarks/tests/test_bookmark_new_view.py::BookmarkNewViewTestCase::test_should_return_422_with_invalid_form</li><li>bookmarks/tests/test_bookmark_new_view.py::BookmarkNewViewTestCase::test_should_show_respective_share_hint</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>237</span>
+<div>
+<h3>edit</h3>
+<code><del>@login_required</del></code>
+<p><b>Missed.</b> 16 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -234,7 +234,6 @@
+     return render(request, &quot;bookmarks/new.html&quot;, context, status=status)
+ 
+ 
+<span class="minus">-@login_required</span>
+ def edit(request: HttpRequest, bookmark_id: int):
+     bookmark = access.bookmark_write(request, bookmark_id)
+     form = BookmarkForm(request, instance=bookmark)</pre></details>
+<details><summary>The 16 tests that run through it</summary><ul><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_can_only_edit_own_bookmarks</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_edit_bookmark</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_edit_shared_state</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_edit_unread_state</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_hide_notes_if_there_are_no_notes</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_not_redirect_to_external_url</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_prefill_bookmark_form_fields</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_prevent_duplicate_normalized_urls</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_prevent_duplicate_urls</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_redirect_to_bookmark_index_by_default</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_redirect_to_return_url</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_render_successfully</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_respect_share_profile_setting</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_return_422_with_invalid_form</li><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_show_notes_if_there_are_notes</li><li>bookmarks/tests/test_bookmark_new_view.py::BookmarkNewViewTestCase::test_should_hide_notes_if_there_are_no_notes</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>312</span>
+<div>
+<h3>index_action</h3>
+<code><del>@login_required</del></code>
+<p><b>Missed.</b> 44 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -309,7 +309,6 @@
+     bookmark.save()
+ 
+ 
+<span class="minus">-@login_required</span>
+ def index_action(request: HttpRequest):
+     search = BookmarkSearch.from_request(
+         request, request.GET, request.user_profile.search_preferences</pre></details>
+<details><summary>The 44 tests that run through it</summary><ul><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_archive_should_archive_bookmark</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_archive</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_delete</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_mark_as_read</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_mark_as_unread</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_select_across</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_select_across_ignores_page</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_share</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_tag</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_unshare</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_untag</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_archive_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_archive_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_delete_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_mark_as_read_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_mark_as_unread_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_share_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_tag_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_unshare_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_untag_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_create_html_snapshot_for_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_remove_own_asset</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_unshare_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_update_own_bookmark_state</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_upload_asset_for_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_create_html_snapshot</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_delete_can_only_delete_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_delete_should_delete_bookmark</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_empty_action_does_not_modify_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_handles_empty_bookmark_id</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_index_action_bulk_select_across_only_affects_active_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_index_action_bulk_select_across_respects_bundle</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_index_action_bulk_select_across_respects_query</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_index_action_redirects_to_index_with_query_params</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_index_action_with_turbo_returns_bookmark_update</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_mark_as_read</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_remove_asset</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_unarchive_can_only_archive_own_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_unarchive_should_unarchive_bookmark</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_unshare_should_unshare_bookmark</li><li>and 4 more</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>329</span>
+<div>
+<h3>archived_action</h3>
+<code><del>@login_required</del></code>
+<p><b>Missed.</b> 7 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -326,7 +326,6 @@
+     return utils.redirect_with_query(request, reverse(&quot;linkding:bookmarks.index&quot;))
+ 
+ 
+<span class="minus">-@login_required</span>
+ def archived_action(request: HttpRequest):
+     search = BookmarkSearch.from_request(
+         request, request.GET, request.user_profile.search_preferences</pre></details>
+<details><summary>The 7 tests that run through it</summary><ul><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_archived_action_bulk_select_across_only_affects_archived_bookmarks</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_archived_action_bulk_select_across_respects_bundle</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_archived_action_bulk_select_across_respects_query</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_archived_action_redirects_to_archived_with_query_params</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_archived_action_with_turbo_returns_bookmark_update</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_bulk_unarchive</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_can_only_bulk_unarchive_own_bookmarks</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>346</span>
+<div>
+<h3>shared_action</h3>
+<code><del>@login_required</del></code>
+<p><b>Missed.</b> 3 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -343,7 +343,6 @@
+     return utils.redirect_with_query(request, reverse(&quot;linkding:bookmarks.archived&quot;))
+ 
+ 
+<span class="minus">-@login_required</span>
+ def shared_action(request: HttpRequest):
+     if &quot;bulk_execute&quot; in request.POST:
+         return HttpResponseBadRequest(&quot;View does not support bulk actions&quot;)</pre></details>
+<details><summary>The 3 tests that run through it</summary><ul><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_shared_action_bulk_select_across_not_supported</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_shared_action_redirects_to_shared_with_query_params</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_shared_action_with_turbo_returns_bookmark_update</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>425</span>
+<div>
+<h3>close</h3>
+<code><del>@login_required</del></code>
+<p><b>Missed.</b> 2 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -422,6 +422,5 @@
+             return create_html_snapshots(bookmark_ids, request.user)
+ 
+ 
+<span class="minus">-@login_required</span>
+ def close(request: HttpRequest):
+     return render(request, &quot;bookmarks/close.html&quot;)</pre></details>
+<details><summary>The 2 tests that run through it</summary><ul><li>bookmarks/tests/test_bookmark_edit_view.py::BookmarkEditViewTestCase::test_should_redirect_to_return_url</li><li>bookmarks/tests/test_bookmark_new_view.py::BookmarkNewViewTestCase::test_auto_close_should_redirect_to_close_view</li></ul></details>
+</div>
+</article>
+</section>
+<section>
+<h2>bookmarks/views/bundles.py</h2>
+<article class="gap">
+<span>15</span>
+<div>
+<h3>index</h3>
+<code><del>@login_required</del></code>
+<p><b>Missed.</b> 9 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -12,7 +12,6 @@
+ from bookmarks.views.contexts import ActiveBookmarkListContext
+ 
+ 
+<span class="minus">-@login_required</span>
+ def index(request: HttpRequest):
+     bundles = BookmarkBundle.objects.filter(owner=request.user).order_by(&quot;order&quot;)
+     context = {&quot;bundles&quot;: bundles}</pre></details>
+<details><summary>The 9 tests that run through it</summary><ul><li>bookmarks/tests/test_bundles_edit_view.py::BundleEditViewTestCase::test_should_edit_bundle</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_add_new_button</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_empty_state</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_move_bundle_response</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_post_without_action</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_remove_bundle</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_render_bundle_list</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_renders_user_owned_bundles_only</li><li>bookmarks/tests/test_bundles_new_view.py::BundleNewViewTestCase::test_should_create_new_bundle</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>17</span>
+<div>
+<h3>index</h3>
+<code>.filter(owner=request.user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_renders_user_owned_bundles_only</p>
+<details><summary>The deletion</summary><pre>@@ -14,7 +14,7 @@
+ 
+ @login_required
+ def index(request: HttpRequest):
+<span class="minus">-    bundles = BookmarkBundle.objects.filter(owner=request.user).order_by(&quot;order&quot;)</span>
+<span class="plus">+    bundles = BookmarkBundle.objects.filter().order_by(&quot;order&quot;)</span>
+     context = {&quot;bundles&quot;: bundles}
+     return render(request, &quot;bundles/index.html&quot;, context)
+ </pre></details>
+<details><summary>The 9 tests that run through it</summary><ul><li>bookmarks/tests/test_bundles_edit_view.py::BundleEditViewTestCase::test_should_edit_bundle</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_add_new_button</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_empty_state</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_move_bundle_response</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_post_without_action</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_remove_bundle</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_render_bundle_list</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_renders_user_owned_bundles_only</li><li>bookmarks/tests/test_bundles_new_view.py::BundleNewViewTestCase::test_should_create_new_bundle</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>22</span>
+<div>
+<h3>action</h3>
+<code><del>@login_required</del></code>
+<p><b>Missed.</b> 9 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -19,7 +19,6 @@
+     return render(request, &quot;bundles/index.html&quot;, context)
+ 
+ 
+<span class="minus">-@login_required</span>
+ def action(request: HttpRequest):
+     if &quot;remove_bundle&quot; in request.POST:
+         remove_bundle_id = request.POST.get(&quot;remove_bundle&quot;)</pre></details>
+<details><summary>The 9 tests that run through it</summary><ul><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_can_only_move_user_owned_bundles</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_move_bundle</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_move_bundle_only_affects_own_bundles</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_move_bundle_response</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_post_without_action</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_remove_bundle</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_remove_bundle_updates_order</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_remove_non_existing_bundle</li><li>bookmarks/tests/test_bundles_index_view.py::BundleIndexViewTestCase::test_remove_other_user_bundle</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>78</span>
+<div>
+<h3>new</h3>
+<code><del>@login_required</del></code>
+<p><b>Missed.</b> 8 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -75,7 +75,6 @@
+     return render(request, template, context, status=status)
+ 
+ 
+<span class="minus">-@login_required</span>
+ def new(request: HttpRequest):
+     return _handle_edit(request, &quot;bundles/new.html&quot;)
+ </pre></details>
+<details><summary>The 8 tests that run through it</summary><ul><li>bookmarks/tests/test_bundles_new_view.py::BundleNewViewTestCase::test_incrementing_order_ignores_other_user_bookmark</li><li>bookmarks/tests/test_bundles_new_view.py::BundleNewViewTestCase::test_should_create_new_bundle</li><li>bookmarks/tests/test_bundles_new_view.py::BundleNewViewTestCase::test_should_ignore_special_search_commands</li><li>bookmarks/tests/test_bundles_new_view.py::BundleNewViewTestCase::test_should_increment_order_for_subsequent_bundles</li><li>bookmarks/tests/test_bundles_new_view.py::BundleNewViewTestCase::test_should_not_prefill_when_no_query_parameter</li><li>bookmarks/tests/test_bundles_new_view.py::BundleNewViewTestCase::test_should_prefill_form_from_search_query_parameters</li><li>bookmarks/tests/test_bundles_new_view.py::BundleNewViewTestCase::test_should_return_422_with_invalid_form</li><li>bookmarks/tests/test_bundles_new_view.py::BundleNewViewTestCase::test_should_show_correct_preview_with_prefilled_values</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>83</span>
+<div>
+<h3>edit</h3>
+<code><del>@login_required</del></code>
+<p><b>Missed.</b> 7 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -80,7 +80,6 @@
+     return _handle_edit(request, &quot;bundles/new.html&quot;)
+ 
+ 
+<span class="minus">-@login_required</span>
+ def edit(request: HttpRequest, bundle_id: int):
+     bundle = access.bundle_write(request, bundle_id)
+ </pre></details>
+<details><summary>The 7 tests that run through it</summary><ul><li>bookmarks/tests/test_bundles_edit_view.py::BundleEditViewTestCase::test_should_edit_bundle</li><li>bookmarks/tests/test_bundles_edit_view.py::BundleEditViewTestCase::test_should_not_allow_editing_other_users_bundles</li><li>bookmarks/tests/test_bundles_edit_view.py::BundleEditViewTestCase::test_should_render_edit_form_with_prefilled_fields</li><li>bookmarks/tests/test_bundles_edit_view.py::BundleEditViewTestCase::test_should_return_422_with_invalid_form</li><li>bookmarks/tests/test_bundles_edit_view.py::BundleEditViewTestCase::test_should_show_correct_preview</li><li>bookmarks/tests/test_bundles_edit_view.py::BundleEditViewTestCase::test_should_show_correct_preview_after_posting_invalid_data</li><li>bookmarks/tests/test_bundles_new_view.py::BundleNewViewTestCase::test_should_not_prefill_when_editing_existing_bundle</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>90</span>
+<div>
+<h3>preview</h3>
+<code>@login_required</code>
+<p><b>Caught</b> by bookmarks/tests/test_bundles_preview_view.py::BundlePreviewViewTestCase::test_preview_requires_authentication</p>
+<details><summary>The deletion</summary><pre>@@ -87,7 +87,6 @@
+     return _handle_edit(request, &quot;bundles/edit.html&quot;, bundle)
+ 
+ 
+<span class="minus">-@login_required</span>
+ def preview(request: HttpRequest):
+     bookmark_list = _get_bookmark_list_preview(request)
+     context = {&quot;bookmark_list&quot;: bookmark_list}</pre></details>
+<details><summary>The 10 tests that run through it</summary><ul><li>bookmarks/tests/test_bundles_preview_view.py::BundlePreviewViewTestCase::test_preview_empty_bundle</li><li>bookmarks/tests/test_bundles_preview_view.py::BundlePreviewViewTestCase::test_preview_ignores_archived_bookmarks</li><li>bookmarks/tests/test_bundles_preview_view.py::BundlePreviewViewTestCase::test_preview_no_matching_bookmarks</li><li>bookmarks/tests/test_bundles_preview_view.py::BundlePreviewViewTestCase::test_preview_only_shows_user_bookmarks</li><li>bookmarks/tests/test_bundles_preview_view.py::BundlePreviewViewTestCase::test_preview_renders_bookmark</li><li>bookmarks/tests/test_bundles_preview_view.py::BundlePreviewViewTestCase::test_preview_renders_bookmark_in_preview_mode</li><li>bookmarks/tests/test_bundles_preview_view.py::BundlePreviewViewTestCase::test_preview_requires_authentication</li><li>bookmarks/tests/test_bundles_preview_view.py::BundlePreviewViewTestCase::test_preview_with_filter_shared</li><li>bookmarks/tests/test_bundles_preview_view.py::BundlePreviewViewTestCase::test_preview_with_filter_unread</li><li>bookmarks/tests/test_bundles_preview_view.py::BundlePreviewViewTestCase::test_preview_with_search_terms</li></ul></details>
+</div>
+</article>
+</section>
+<section class="only-caught">
+<h2>bookmarks/views/contexts.py</h2>
+<article class="caught">
+<span>652</span>
+<div>
+<h3>BundlesContext.__init__</h3>
+<code>.filter(owner=self.user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_bookmark_index_view.py::BookmarkIndexViewTestCase::test_list_bundles_only_shows_user_owned_bundles</p>
+<details><summary>The deletion</summary><pre>@@ -649,7 +649,7 @@
+         self.user_profile = request.user_profile
+ 
+         self.bundles = (
+<span class="minus">-            BookmarkBundle.objects.filter(owner=self.user).order_by(&quot;order&quot;).all()</span>
+<span class="plus">+            BookmarkBundle.objects.filter().order_by(&quot;order&quot;).all()</span>
+         )
+         self.is_empty = len(self.bundles) == 0
+ </pre></details>
+<details><summary>The 99 tests that run through it</summary><ul><li>bookmarks/tests/test_auth_proxy_support.py::AuthProxySupportTest::test_auth_proxy_authentication</li><li>bookmarks/tests/test_auth_proxy_support.py::AuthProxySupportTest::test_auth_proxy_with_custom_header</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_archived_action_redirects_to_archived_with_query_params</li><li>bookmarks/tests/test_bookmark_action_view.py::BookmarkActionViewTestCase::test_index_action_redirects_to_index_with_query_params</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_allowed_bulk_actions</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_allowed_bulk_actions_with_html_snapshot_enabled</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_allowed_bulk_actions_with_sharing_and_html_snapshot_enabled</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_allowed_bulk_actions_with_sharing_enabled</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_bulk_edit_respects_search_options</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_does_not_include_rss_feed</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_edit_link_return_url_respects_search_options</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_encode_search_params</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_hide_bundles_when_enabled_in_profile</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_display_search_terms_from_query_as_selected_tags_in_lax_mode</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_display_selected_tags_from_query</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_list_archived_and_user_owned_bookmarks</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_list_bookmarks_and_tags_for_search_preferences</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_list_bookmarks_matching_bundle</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_list_bookmarks_matching_query</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_list_tags_for_archived_and_user_owned_bookmarks</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_list_tags_for_bookmarks_matching_bundle</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_list_tags_for_bookmarks_matching_query</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_not_display_search_terms_from_query_as_selected_tags_in_strict_mode</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_open_bookmarks_in_new_page_by_default</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_should_open_bookmarks_in_same_page_if_specified_in_user_profile</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_turbo_frame_details_modal_renders_details_modal_update</li><li>bookmarks/tests/test_bookmark_archived_view.py::BookmarkArchivedViewTestCase::test_url_encode_bookmark_actions_url</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_access</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_actions_visibility</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_asset_actions_visibility</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_asset_file_size</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_asset_list</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_asset_list_actions_visibility</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_asset_list_actions_visibility_with_uploads_disabled</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_asset_list_actions_visibility_without_snapshots_enabled</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_asset_list_visibility</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_asset_status</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_asset_without_file</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_create_snapshot_is_disabled_when_having_pending_asset</li><li>bookmarks/tests/test_bookmark_details_modal.py::BookmarkDetailsModalTestCase::test_date_added</li><li>and 59 more</li></ul></details>
+</div>
+</article>
+</section>
+<section>
+<h2>bookmarks/views/settings.py</h2>
+<article class="caught">
+<span>31</span>
+<div>
+<h3>general</h3>
+<code>@login_required</code>
+<p><b>Caught</b> by bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_should_check_authentication</p>
+<details><summary>The deletion</summary><pre>@@ -28,7 +28,6 @@
+ logger = logging.getLogger(__name__)
+ 
+ 
+<span class="minus">-@login_required</span>
+ def general(request: HttpRequest, status=200, context_overrides=None):
+     enable_refresh_favicons = django_settings.LD_ENABLE_REFRESH_FAVICONS
+     has_snapshot_support = django_settings.LD_ENABLE_SNAPSHOTS</pre></details>
+<details><summary>The 26 tests that run through it</summary><ul><li>bookmarks/tests/test_settings_export_view.py::SettingsExportViewTestCase::test_should_show_hint_when_export_raises_error</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_about_shows_version_info</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_automatic_html_snapshots_should_be_hidden_when_snapshots_not_supported</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_automatic_html_snapshots_should_be_visible_when_snapshots_supported</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_create_missing_html_snapshots</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_create_missing_html_snapshots_no_missing_snapshots</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_create_missing_html_snapshots_should_not_be_called_without_respective_form_action</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_global_settings_only_visible_for_superuser</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_refresh_favicons</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_refresh_favicons_should_be_visible_when_favicons_enabled_in_profile</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_refresh_favicons_should_not_be_visible_when_disabled</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_refresh_favicons_should_not_be_visible_when_favicons_disabled_in_profile</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_should_check_authentication</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_should_render_successfully</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_update_global_settings</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_update_global_settings_should_not_be_called_without_respective_form_action</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_update_profile</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_update_profile_should_not_be_called_without_respective_form_action</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_update_profile_updates_custom_css_hash</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_update_profile_with_invalid_form_returns_422</li><li>bookmarks/tests/test_settings_import_view.py::SettingsImportViewTestCase::test_should_import_successfully</li><li>bookmarks/tests/test_settings_import_view.py::SettingsImportViewTestCase::test_should_respect_map_private_flag_option</li><li>bookmarks/tests/test_settings_import_view.py::SettingsImportViewTestCase::test_should_show_hint_if_import_raises_exception</li><li>bookmarks/tests/test_settings_import_view.py::SettingsImportViewTestCase::test_should_show_hint_if_there_is_no_file</li><li>bookmarks/tests/test_settings_import_view.py::SettingsImportViewTestCase::test_should_show_respective_hints_if_not_all_bookmarks_were_imported_successfully</li><li>bookmarks/tests/test_toasts_view.py::ToastsViewTestCase::test_acknowledge_toast_should_redirect_to_return_url</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>68</span>
+<div>
+<h3>update</h3>
+<code>@login_required</code>
+<p><b>Caught</b> by bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_should_check_authentication</p>
+<details><summary>The deletion</summary><pre>@@ -65,7 +65,6 @@
+     )
+ 
+ 
+<span class="minus">-@login_required</span>
+ def update(request: HttpRequest):
+     if request.method == &quot;POST&quot;:
+         if &quot;update_profile&quot; in request.POST:</pre></details>
+<details><summary>The 15 tests that run through it</summary><ul><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_create_missing_html_snapshots</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_create_missing_html_snapshots_no_missing_snapshots</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_create_missing_html_snapshots_should_not_be_called_without_respective_form_action</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_enable_favicons_should_schedule_icon_update</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_enable_preview_image_should_schedule_preview_update</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_refresh_favicons</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_refresh_favicons_should_not_be_called_without_respective_form_action</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_should_check_authentication</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_update_global_settings</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_update_global_settings_checks_for_superuser</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_update_global_settings_should_not_be_called_without_respective_form_action</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_update_profile</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_update_profile_should_not_be_called_without_respective_form_action</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_update_profile_updates_custom_css_hash</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_update_profile_with_invalid_form_returns_422</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>129</span>
+<div>
+<h3>update_global_settings</h3>
+<code>if not user.is_superuser</code>
+<p><b>Caught</b> by bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_update_global_settings_checks_for_superuser</p>
+<details><summary>The deletion</summary><pre>@@ -126,8 +126,6 @@
+ 
+ def update_global_settings(request):
+     user = request.user
+<span class="minus">-    if not user.is_superuser:</span>
+<span class="minus">-        raise PermissionDenied()</span>
+ 
+     form = GlobalSettingsForm(request.POST, instance=GlobalSettings.get())
+     if form.is_valid():</pre></details>
+<details><summary>The 2 tests that run through it</summary><ul><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_update_global_settings</li><li>bookmarks/tests/test_settings_general_view.py::SettingsGeneralViewTestCase::test_update_global_settings_checks_for_superuser</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>167</span>
+<div>
+<h3>integrations</h3>
+<code>@login_required</code>
+<p><b>Caught</b> by bookmarks/tests/test_settings_integrations_view.py::SettingsIntegrationsViewTestCase::test_should_check_authentication</p>
+<details><summary>The deletion</summary><pre>@@ -164,7 +164,6 @@
+     return round(time.time() / seconds)
+ 
+ 
+<span class="minus">-@login_required</span>
+ def integrations(request):
+     application_url = request.build_absolute_uri(reverse(&quot;linkding:bookmarks.new&quot;))
+ </pre></details>
+<details><summary>The 9 tests that run through it</summary><ul><li>bookmarks/tests/test_settings_integrations_view.py::SettingsIntegrationsViewTestCase::test_create_api_token</li><li>bookmarks/tests/test_settings_integrations_view.py::SettingsIntegrationsViewTestCase::test_create_api_token_shows_key_once</li><li>bookmarks/tests/test_settings_integrations_view.py::SettingsIntegrationsViewTestCase::test_delete_api_token</li><li>bookmarks/tests/test_settings_integrations_view.py::SettingsIntegrationsViewTestCase::test_list_api_tokens</li><li>bookmarks/tests/test_settings_integrations_view.py::SettingsIntegrationsViewTestCase::test_should_check_authentication</li><li>bookmarks/tests/test_settings_integrations_view.py::SettingsIntegrationsViewTestCase::test_should_display_feed_urls</li><li>bookmarks/tests/test_settings_integrations_view.py::SettingsIntegrationsViewTestCase::test_should_generate_feed_token_if_not_exists</li><li>bookmarks/tests/test_settings_integrations_view.py::SettingsIntegrationsViewTestCase::test_should_not_generate_feed_token_if_exists</li><li>bookmarks/tests/test_settings_integrations_view.py::SettingsIntegrationsViewTestCase::test_should_render_successfully</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>171</span>
+<div>
+<h3>integrations</h3>
+<code>.filter(user=request.user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_settings_integrations_view.py::SettingsIntegrationsViewTestCase::test_list_api_tokens</p>
+<details><summary>The deletion</summary><pre>@@ -168,7 +168,7 @@
+ def integrations(request):
+     application_url = request.build_absolute_uri(reverse(&quot;linkding:bookmarks.new&quot;))
+ 
+<span class="minus">-    api_tokens = ApiToken.objects.filter(user=request.user).order_by(&quot;-created&quot;)</span>
+<span class="plus">+    api_tokens = ApiToken.objects.filter().order_by(&quot;-created&quot;)</span>
+     api_token_key = request.session.pop(&quot;api_token_key&quot;, None)
+     api_token_name = request.session.pop(&quot;api_token_name&quot;, None)
+     api_success_message = _find_message_with_tag(</pre></details>
+<details><summary>The 8 tests that run through it</summary><ul><li>bookmarks/tests/test_settings_integrations_view.py::SettingsIntegrationsViewTestCase::test_create_api_token</li><li>bookmarks/tests/test_settings_integrations_view.py::SettingsIntegrationsViewTestCase::test_create_api_token_shows_key_once</li><li>bookmarks/tests/test_settings_integrations_view.py::SettingsIntegrationsViewTestCase::test_delete_api_token</li><li>bookmarks/tests/test_settings_integrations_view.py::SettingsIntegrationsViewTestCase::test_list_api_tokens</li><li>bookmarks/tests/test_settings_integrations_view.py::SettingsIntegrationsViewTestCase::test_should_display_feed_urls</li><li>bookmarks/tests/test_settings_integrations_view.py::SettingsIntegrationsViewTestCase::test_should_generate_feed_token_if_not_exists</li><li>bookmarks/tests/test_settings_integrations_view.py::SettingsIntegrationsViewTestCase::test_should_not_generate_feed_token_if_exists</li><li>bookmarks/tests/test_settings_integrations_view.py::SettingsIntegrationsViewTestCase::test_should_render_successfully</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>202</span>
+<div>
+<h3>create_api_token</h3>
+<code><del>@login_required</del></code>
+<p><b>Missed.</b> 3 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -199,7 +199,6 @@
+     )
+ 
+ 
+<span class="minus">-@login_required</span>
+ def create_api_token(request):
+     if request.method == &quot;POST&quot;:
+         name = request.POST.get(&quot;name&quot;, &quot;&quot;).strip()</pre></details>
+<details><summary>The 3 tests that run through it</summary><ul><li>bookmarks/tests/test_settings_integrations_view.py::SettingsIntegrationsViewTestCase::test_create_api_token</li><li>bookmarks/tests/test_settings_integrations_view.py::SettingsIntegrationsViewTestCase::test_create_api_token_shows_key_once</li><li>bookmarks/tests/test_settings_integrations_view.py::SettingsIntegrationsViewTestCase::test_create_api_token_with_empty_name</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>226</span>
+<div>
+<h3>delete_api_token</h3>
+<code><del>@login_required</del></code>
+<p><b>Missed.</b> 2 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -223,7 +223,6 @@
+     return render(request, &quot;settings/create_api_token_modal.html&quot;)
+ 
+ 
+<span class="minus">-@login_required</span>
+ def delete_api_token(request):
+     if request.method == &quot;POST&quot;:
+         token_id = request.POST.get(&quot;token_id&quot;)</pre></details>
+<details><summary>The 2 tests that run through it</summary><ul><li>bookmarks/tests/test_settings_integrations_view.py::SettingsIntegrationsViewTestCase::test_delete_api_token</li><li>bookmarks/tests/test_settings_integrations_view.py::SettingsIntegrationsViewTestCase::test_delete_api_token_wrong_user</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>242</span>
+<div>
+<h3>bookmark_import</h3>
+<code>@login_required</code>
+<p><b>Caught</b> by bookmarks/tests/test_settings_import_view.py::SettingsImportViewTestCase::test_should_check_authentication</p>
+<details><summary>The deletion</summary><pre>@@ -239,7 +239,6 @@
+     return HttpResponseRedirect(reverse(&quot;linkding:settings.integrations&quot;))
+ 
+ 
+<span class="minus">-@login_required</span>
+ def bookmark_import(request: HttpRequest):
+     import_file = request.FILES.get(&quot;import_file&quot;)
+     import_options = importer.ImportOptions(</pre></details>
+<details><summary>The 6 tests that run through it</summary><ul><li>bookmarks/tests/test_settings_import_view.py::SettingsImportViewTestCase::test_should_check_authentication</li><li>bookmarks/tests/test_settings_import_view.py::SettingsImportViewTestCase::test_should_import_successfully</li><li>bookmarks/tests/test_settings_import_view.py::SettingsImportViewTestCase::test_should_respect_map_private_flag_option</li><li>bookmarks/tests/test_settings_import_view.py::SettingsImportViewTestCase::test_should_show_hint_if_import_raises_exception</li><li>bookmarks/tests/test_settings_import_view.py::SettingsImportViewTestCase::test_should_show_hint_if_there_is_no_file</li><li>bookmarks/tests/test_settings_import_view.py::SettingsImportViewTestCase::test_should_show_respective_hints_if_not_all_bookmarks_were_imported_successfully</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>277</span>
+<div>
+<h3>bookmark_export</h3>
+<code><del>@login_required</del></code>
+<p><b>Missed.</b> 6 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -274,7 +274,6 @@
+     return HttpResponseRedirect(reverse(&quot;linkding:settings.general&quot;))
+ 
+ 
+<span class="minus">-@login_required</span>
+ def bookmark_export(request: HttpRequest):
+     # noinspection PyBroadException
+     try:</pre></details>
+<details><summary>The 6 tests that run through it</summary><ul><li>bookmarks/tests/test_exporter_performance.py::ExporterPerformanceTestCase::test_export_max_queries</li><li>bookmarks/tests/test_settings_export_view.py::SettingsExportViewTestCase::test_filename_includes_date_and_time</li><li>bookmarks/tests/test_settings_export_view.py::SettingsExportViewTestCase::test_should_check_authentication</li><li>bookmarks/tests/test_settings_export_view.py::SettingsExportViewTestCase::test_should_export_successfully</li><li>bookmarks/tests/test_settings_export_view.py::SettingsExportViewTestCase::test_should_only_export_user_bookmarks</li><li>bookmarks/tests/test_settings_export_view.py::SettingsExportViewTestCase::test_should_show_hint_when_export_raises_error</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>281</span>
+<div>
+<h3>bookmark_export</h3>
+<code>.filter(owner=request.user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_settings_export_view.py::SettingsExportViewTestCase::test_should_only_export_user_bookmarks</p>
+<details><summary>The deletion</summary><pre>@@ -278,7 +278,7 @@
+ def bookmark_export(request: HttpRequest):
+     # noinspection PyBroadException
+     try:
+<span class="minus">-        bookmarks = Bookmark.objects.filter(owner=request.user)</span>
+<span class="plus">+        bookmarks = Bookmark.objects.filter()</span>
+         # Prefetch tags to prevent n+1 queries
+         prefetch_related_objects(bookmarks, &quot;tags&quot;)
+         file_content = exporter.export_netscape_html(list(bookmarks))</pre></details>
+<details><summary>The 5 tests that run through it</summary><ul><li>bookmarks/tests/test_exporter_performance.py::ExporterPerformanceTestCase::test_export_max_queries</li><li>bookmarks/tests/test_settings_export_view.py::SettingsExportViewTestCase::test_filename_includes_date_and_time</li><li>bookmarks/tests/test_settings_export_view.py::SettingsExportViewTestCase::test_should_export_successfully</li><li>bookmarks/tests/test_settings_export_view.py::SettingsExportViewTestCase::test_should_only_export_user_bookmarks</li><li>bookmarks/tests/test_settings_export_view.py::SettingsExportViewTestCase::test_should_show_hint_when_export_raises_error</li></ul></details>
+</div>
+</article>
+</section>
+<section>
+<h2>bookmarks/views/tags.py</h2>
+<article class="gap">
+<span>17</span>
+<div>
+<h3>tags_index</h3>
+<code><del>@login_required</del></code>
+<p><b>Missed.</b> 25 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -14,7 +14,6 @@
+ from bookmarks.views import turbo
+ 
+ 
+<span class="minus">-@login_required</span>
+ def tags_index(request: HttpRequest):
+     if request.method == &quot;POST&quot; and &quot;delete_tag&quot; in request.POST:
+         tag_id = request.POST.get(&quot;delete_tag&quot;)</pre></details>
+<details><summary>The 25 tests that run through it</summary><ul><li>bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_no_error_for_duplicate_name_different_user</li><li>bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_update_tag</li><li>bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_update_tag_preserves_query_parameters</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_default_sort_is_name_ascending</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_delete_action</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_filter_unused_tags</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_list_tags</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_pagination</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_rows_have_links_to_filtered_bookmarks</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_search_tags</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_show_user_owned_tags</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_shows_tag_total</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_sort_by_bookmark_count_ascending</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_sort_by_bookmark_count_descending</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_sort_by_name_ascending</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_sort_by_name_descending</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_sort_select_has_correct_options_and_selection</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_tag_delete_action_only_deletes_own_tags</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_tag_delete_action_preserves_query_parameters</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_merge_shows_success_message</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_merge_tags</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_merge_tags_complex</li><li>bookmarks/tests/test_tags_new_view.py::TagsNewViewTestCase::test_create_shows_success_message</li><li>bookmarks/tests/test_tags_new_view.py::TagsNewViewTestCase::test_create_tag</li><li>bookmarks/tests/test_tags_new_view.py::TagsNewViewTestCase::test_no_error_for_duplicate_name_different_user</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>21</span>
+<div>
+<h3>tags_index</h3>
+<code>.get_object_or_404(owner=request.user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_tag_delete_action_only_deletes_own_tags</p>
+<details><summary>The deletion</summary><pre>@@ -18,7 +18,7 @@
+ def tags_index(request: HttpRequest):
+     if request.method == &quot;POST&quot; and &quot;delete_tag&quot; in request.POST:
+         tag_id = request.POST.get(&quot;delete_tag&quot;)
+<span class="minus">-        tag = get_object_or_404(Tag, id=tag_id, owner=request.user)</span>
+<span class="plus">+        tag = get_object_or_404(Tag, id=tag_id, )</span>
+         tag.delete()
+         return redirect_with_query(request, reverse(&quot;linkding:tags.index&quot;))
+ </pre></details>
+<details><summary>The 3 tests that run through it</summary><ul><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_delete_action</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_tag_delete_action_only_deletes_own_tags</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_tag_delete_action_preserves_query_parameters</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>29</span>
+<div>
+<h3>tags_index</h3>
+<code>.filter(owner=request.user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_show_user_owned_tags</p>
+<details><summary>The deletion</summary><pre>@@ -26,7 +26,7 @@
+     unused_only = request.GET.get(&quot;unused&quot;, &quot;&quot;) == &quot;true&quot;
+     sort = request.GET.get(&quot;sort&quot;, &quot;name-asc&quot;)
+ 
+<span class="minus">-    tags_queryset = Tag.objects.filter(owner=request.user).annotate(</span>
+<span class="plus">+    tags_queryset = Tag.objects.filter().annotate(</span>
+         bookmark_count=Count(&quot;bookmark&quot;)
+     )
+ </pre></details>
+<details><summary>The 24 tests that run through it</summary><ul><li>bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_no_error_for_duplicate_name_different_user</li><li>bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_update_tag</li><li>bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_update_tag_preserves_query_parameters</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_default_sort_is_name_ascending</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_delete_action</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_filter_unused_tags</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_list_tags</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_pagination</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_rows_have_links_to_filtered_bookmarks</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_search_tags</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_show_user_owned_tags</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_shows_tag_total</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_sort_by_bookmark_count_ascending</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_sort_by_bookmark_count_descending</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_sort_by_name_ascending</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_sort_by_name_descending</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_sort_select_has_correct_options_and_selection</li><li>bookmarks/tests/test_tags_index_view.py::TagsIndexViewTestCase::test_tag_delete_action_preserves_query_parameters</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_merge_shows_success_message</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_merge_tags</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_merge_tags_complex</li><li>bookmarks/tests/test_tags_new_view.py::TagsNewViewTestCase::test_create_shows_success_message</li><li>bookmarks/tests/test_tags_new_view.py::TagsNewViewTestCase::test_create_tag</li><li>bookmarks/tests/test_tags_new_view.py::TagsNewViewTestCase::test_no_error_for_duplicate_name_different_user</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>64</span>
+<div>
+<h3>tag_new</h3>
+<code><del>@login_required</del></code>
+<p><b>Missed.</b> 6 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -61,7 +61,6 @@
+     return render(request, &quot;tags/index.html&quot;, context)
+ 
+ 
+<span class="minus">-@login_required</span>
+ def tag_new(request: HttpRequest):
+     form_data = request.POST if request.method == &quot;POST&quot; else None
+     form = TagForm(user=request.user, data=form_data)</pre></details>
+<details><summary>The 6 tests that run through it</summary><ul><li>bookmarks/tests/test_tags_new_view.py::TagsNewViewTestCase::test_create_shows_success_message</li><li>bookmarks/tests/test_tags_new_view.py::TagsNewViewTestCase::test_create_tag</li><li>bookmarks/tests/test_tags_new_view.py::TagsNewViewTestCase::test_no_error_for_duplicate_name_different_user</li><li>bookmarks/tests/test_tags_new_view.py::TagsNewViewTestCase::test_show_error_for_duplicate_name</li><li>bookmarks/tests/test_tags_new_view.py::TagsNewViewTestCase::test_show_error_for_duplicate_name_different_casing</li><li>bookmarks/tests/test_tags_new_view.py::TagsNewViewTestCase::test_show_error_for_empty_name</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>88</span>
+<div>
+<h3>tag_edit</h3>
+<code><del>@login_required</del></code>
+<p><b>Missed.</b> 8 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -85,7 +85,6 @@
+     return render(request, &quot;tags/new.html&quot;, {&quot;form&quot;: form})
+ 
+ 
+<span class="minus">-@login_required</span>
+ def tag_edit(request: HttpRequest, tag_id: int):
+     tag = get_object_or_404(Tag, id=tag_id, owner=request.user)
+     form_data = request.POST if request.method == &quot;POST&quot; else None</pre></details>
+<details><summary>The 8 tests that run through it</summary><ul><li>bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_allow_case_changes</li><li>bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_can_only_edit_own_tags</li><li>bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_no_error_for_duplicate_name_different_user</li><li>bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_show_error_for_duplicate_name</li><li>bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_show_error_for_duplicate_name_different_casing</li><li>bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_show_error_for_empty_name</li><li>bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_update_tag</li><li>bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_update_tag_preserves_query_parameters</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>90</span>
+<div>
+<h3>tag_edit</h3>
+<code>.get_object_or_404(owner=request.user)</code>
+<p><b>Caught</b> by bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_can_only_edit_own_tags</p>
+<details><summary>The deletion</summary><pre>@@ -87,7 +87,7 @@
+ 
+ @login_required
+ def tag_edit(request: HttpRequest, tag_id: int):
+<span class="minus">-    tag = get_object_or_404(Tag, id=tag_id, owner=request.user)</span>
+<span class="plus">+    tag = get_object_or_404(Tag, id=tag_id, )</span>
+     form_data = request.POST if request.method == &quot;POST&quot; else None
+     form = TagForm(user=request.user, data=form_data, instance=tag)
+ </pre></details>
+<details><summary>The 8 tests that run through it</summary><ul><li>bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_allow_case_changes</li><li>bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_can_only_edit_own_tags</li><li>bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_no_error_for_duplicate_name_different_user</li><li>bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_show_error_for_duplicate_name</li><li>bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_show_error_for_duplicate_name_different_casing</li><li>bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_show_error_for_empty_name</li><li>bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_update_tag</li><li>bookmarks/tests/test_tags_edit_view.py::TagsEditViewTestCase::test_update_tag_preserves_query_parameters</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>112</span>
+<div>
+<h3>tag_merge</h3>
+<code><del>@login_required</del></code>
+<p><b>Missed.</b> 10 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -109,7 +109,6 @@
+     return render(request, &quot;tags/edit.html&quot;, {&quot;tag&quot;: tag, &quot;form&quot;: form})
+ 
+ 
+<span class="minus">-@login_required</span>
+ def tag_merge(request: HttpRequest):
+     form_data = request.POST if request.method == &quot;POST&quot; else None
+     form = TagMergeForm(user=request.user, data=form_data)</pre></details>
+<details><summary>The 10 tests that run through it</summary><ul><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_can_only_merge_own_tags</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_merge_shows_success_message</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_merge_tags</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_merge_tags_complex</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_validate_missing_merge_tags</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_validate_missing_target_tag</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_validate_multiple_target_tags</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_validate_nonexistent_merge_tag</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_validate_nonexistent_target_tag</li><li>bookmarks/tests/test_tags_merge_view.py::TagsMergeViewTestCase::test_validate_target_tag_in_merge_list</li></ul></details>
+</div>
+</article>
+</section>
+<section class="only-gap">
+<h2>bookmarks/views/toasts.py</h2>
+<article class="gap">
+<span>9</span>
+<div>
+<h3>acknowledge</h3>
+<code><del>@login_required</del></code>
+<p><b>Missed.</b> 4 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -6,7 +6,6 @@
+ from bookmarks.views import access
+ 
+ 
+<span class="minus">-@login_required</span>
+ def acknowledge(request):
+     toast = access.toast_write(request, request.POST[&quot;toast&quot;])
+     toast.acknowledged = True</pre></details>
+<details><summary>The 4 tests that run through it</summary><ul><li>bookmarks/tests/test_toasts_view.py::ToastsViewTestCase::test_acknowledge_toast</li><li>bookmarks/tests/test_toasts_view.py::ToastsViewTestCase::test_acknowledge_toast_should_not_acknowledge_other_users_toast</li><li>bookmarks/tests/test_toasts_view.py::ToastsViewTestCase::test_acknowledge_toast_should_redirect_to_index_by_default</li><li>bookmarks/tests/test_toasts_view.py::ToastsViewTestCase::test_acknowledge_toast_should_redirect_to_return_url</li></ul></details>
+</div>
+</article>
+</section>
+
+<footer>unguarded 0.1.0, 25 December 2026</footer>
+</main>
+</html>

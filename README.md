@@ -1,5 +1,7 @@
 # unguarded
 
+[![tests](https://github.com/Shivam-kumar-jha/unguarded/actions/workflows/tests.yml/badge.svg)](https://github.com/Shivam-kumar-jha/unguarded/actions/workflows/tests.yml)
+
 **Delete an access check. Would your tests notice?**
 
 Web applications are full of small checks: is this person logged in, is this record theirs, are they an admin?
@@ -44,8 +46,8 @@ unguarded test app.py
 Every line is tested, but nobody ever tried to edit a note that belongs to someone else.
 
 The same answers can be written as a web page. This is the
-[report for FastAPI's project template](https://shivam-kumar-jha.github.io/unguarded/full-stack-fastapi-template.html).
-There are [more](https://shivam-kumar-jha.github.io/unguarded/).
+[report for FastAPI's project template](https://shivam-kumar-jha.github.io/unguarded/full-stack-fastapi-template.html),
+and there are [reports for other projects](https://shivam-kumar-jha.github.io/unguarded/) too.
 
 <img src="docs/report.png" width="720" alt="A report that says: 9 of 18 access checks can be deleted and every test still passes. The first one, if not user.is_active, is struck out. 37 tests run through it, and without it they all still pass.">
 
@@ -106,9 +108,9 @@ A line with the comment `# unguarded: ignore` is left alone.
 
 ### Before you run it
 
-It runs your own tests, again and again, each time with one access check missing. Whatever your tests do will happen
-to people who should not be able to do it. So use a throwaway database, as for any test run, and never real data. The
-tool itself changes none of your files, opens no port and sends nothing anywhere.
+It runs your own tests, again and again, each time with one access check missing. A test may then change or delete
+something that the check would have protected. So use a throwaway database, as for any test run, and never real data.
+The tool itself changes none of your files, opens no port and sends nothing anywhere.
 
 ## How it works
 
@@ -136,6 +138,8 @@ if note.owner_id != me.id:                      # what you wrote
 if on("…") and note.owner_id != me.id:          # what runs
 ```
 
+[DECISIONS.md](DECISIONS.md) says why it works this way, and which mistakes led there.
+
 ## Is it right?
 
 **Does it judge the checks correctly?** I ran it on real projects, at the commits linked below. To confirm an
@@ -150,9 +154,11 @@ tool.
 | [microblog-api](https://github.com/miguelgrinberg/microblog-api/tree/e250d7115b47010ff0e7051d5868485fff4e32fb) | Flask | 44 | 30 | 14 | 16 | 0 | 0 | 30 of 30 |
 | [full-stack-fastapi-template](https://github.com/fastapi/full-stack-fastapi-template/tree/7578e890e346fad139e34ce8900fd6b72ef7ccb1) | FastAPI | 58 | 18 | 9 | 5 | 4 | 0 | 18 of 18 |
 | [healthchecks](https://github.com/healthchecks/healthchecks/tree/54c16e9243a4e43a695ca24b1d547f266aa7fe17) | Django | 1806 | 167 | 80 | 85 | 2 | 0 | 167 of 167 |
+| [linkding](https://github.com/sissbruecker/linkding/tree/33a9c58f57225a81d820ebd47bae653264fcbc59) | Django REST | 1344 | 74 | 45 | 28 | 1 | 0 | 8 of 8 |
 <!-- end of results -->
 
-The missed checks are gaps in tests, not vulnerabilities.
+The missed checks are gaps in tests, not vulnerabilities. For linkding only a random sample was confirmed by hand,
+because each deletion takes up to five minutes.
 
 **Does it find the right things?** The rules were tuned on ten open-source projects. After that I picked four more
 that they had never seen: Redash, Paperless-ngx, Open WebUI and Netflix's Dispatch. Nothing was changed because of
