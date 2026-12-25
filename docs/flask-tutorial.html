@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>flask-tutorial: would the tests notice?</title>
+<style>
+:root { color-scheme: light dark; --paper: #fff; --ink: #1b2533; --quiet: #56637a; --line: #d5dce6;
+  --wash: #f2f5f9; --gone: #b4142f; --kept: #17663f }
+@media (prefers-color-scheme: dark) { :root { --paper: #1b2433; --ink: #e7ecf4; --quiet: #a3b0c3;
+  --line: #38465c; --wash: #253044; --gone: #ff97a3; --kept: #86d9ad } }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--paper); color: var(--ink);
+  font: 1.0625rem/1.55 Seravek, "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", sans-serif }
+main { max-width: 58rem; margin: 0 auto; padding: 2.5rem 1.25rem 6rem }
+a { color: inherit; text-underline-offset: .15em }
+h1 { max-width: 19ch; margin: 2.75rem 0 1.25rem; font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.08;
+  font-weight: 600; letter-spacing: -.02em; text-wrap: balance }
+h2 { margin: 3.25rem 0 .5rem; padding-bottom: .5rem; border-bottom: 2px solid var(--ink); overflow-wrap: anywhere }
+h2, h3 { font-size: 1.0625rem; font-weight: 600 }
+h3 { margin: 0; overflow-wrap: anywhere }
+p { max-width: 64ch; margin: .75rem 0; text-wrap: pretty }
+code, pre { font: .9rem/1.6 ui-monospace, "Cascadia Code", Menlo, Consolas, "DejaVu Sans Mono", monospace }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 2rem }
+fieldset { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; margin: 2.25rem 0 0; padding: 0; border: 0 }
+legend { float: left; margin-right: 1.75rem; padding: 0; color: var(--quiet) }
+label { cursor: pointer }
+input { margin: 0 .3rem 0 0; accent-color: var(--ink) }
+article { display: grid; grid-template-columns: minmax(2rem, 6%) minmax(0, 1fr); gap: 0 1.25rem; padding: 1.25rem 0;
+  border-bottom: 1px solid var(--line) }
+article > span { padding-top: .15rem; text-align: right; color: var(--quiet); font-variant-numeric: tabular-nums }
+article p { margin: .35rem 0; overflow-wrap: anywhere }
+article > div > code { display: block; margin: .35rem 0; white-space: pre-wrap; overflow-wrap: anywhere }
+del { color: var(--gone); text-decoration-thickness: .1em }
+.caught b { color: var(--kept) }
+.gap b { color: var(--gone) }
+details { margin-top: .5rem }
+summary { cursor: pointer; color: var(--quiet) }
+pre, details ul { margin: .5rem 0 0; padding: .9rem 1.1rem; background: var(--wash); overflow-x: auto }
+details ul { list-style: none; overflow-wrap: anywhere }
+.minus { color: var(--gone) }
+.plus { color: var(--kept) }
+:focus-visible { outline: 3px solid var(--kept); outline-offset: 3px }
+main:has(#show-gap:checked) :is(.caught, .only-caught),
+main:has(#show-caught:checked) :is(.gap, .unclear, .only-gap) { display: none }
+footer { margin-top: 3rem; color: var(--quiet) }
+</style>
+<main>
+<header><span>flask-tutorial</span><span>24 passing tests</span></header>
+<h1>5 access checks, and a test fails for each one that is deleted</h1>
+<p>Each check was switched off by itself, and the tests that use it were run again. If one of them were ever removed by mistake, the tests would say so.</p>
+<fieldset><legend>Show</legend>
+<label><input type="radio" name="show" id="show-gap"> What the tests miss (0)</label>
+<label><input type="radio" name="show" id="show-caught"> What they catch (5)</label>
+<label><input type="radio" name="show" id="show-all" checked> Everything (5)</label>
+
+</fieldset>
+<section class="only-caught">
+<h2>flaskr/auth.py</h2>
+<article class="caught">
+<span>24</span>
+<div>
+<h3>login_required.wrapped_view</h3>
+<code>if g.user is None</code>
+<p><b>Caught</b> by tests/test_blog.py::test_login_required[/create]</p>
+<details><summary>The deletion</summary><pre>@@ -21,8 +21,6 @@
+ 
+     @functools.wraps(view)
+     def wrapped_view(**kwargs):
+<span class="minus">-        if g.user is None:</span>
+<span class="minus">-            return redirect(url_for(&quot;auth.login&quot;))</span>
+ 
+         return view(**kwargs)
+ </pre></details>
+<details><summary>The 11 tests that run through it</summary><ul><li>tests/test_blog.py::test_login_required[/create]</li><li>tests/test_blog.py::test_login_required[/1/update]</li><li>tests/test_blog.py::test_login_required[/1/delete]</li><li>tests/test_blog.py::test_author_required</li><li>tests/test_blog.py::test_exists_required[/2/update]</li><li>tests/test_blog.py::test_exists_required[/2/delete]</li><li>tests/test_blog.py::test_create</li><li>tests/test_blog.py::test_update</li><li>tests/test_blog.py::test_create_update_validate[/create]</li><li>tests/test_blog.py::test_create_update_validate[/1/update]</li><li>tests/test_blog.py::test_delete</li></ul></details>
+</div>
+</article>
+</section>
+<section class="only-caught">
+<h2>flaskr/blog.py</h2>
+<article class="caught">
+<span>54</span>
+<div>
+<h3>get_post</h3>
+<code>if check_author and post[&quot;author_id&quot;] != g.user[&quot;id&quot;]</code>
+<p><b>Caught</b> by tests/test_blog.py::test_author_required</p>
+<details><summary>The deletion</summary><pre>@@ -51,8 +51,6 @@
+     if post is None:
+         abort(404, f&quot;Post id {id} doesn&#x27;t exist.&quot;)
+ 
+<span class="minus">-    if check_author and post[&quot;author_id&quot;] != g.user[&quot;id&quot;]:</span>
+<span class="minus">-        abort(403)</span>
+ 
+     return post
+ </pre></details>
+<details><summary>The 4 tests that run through it</summary><ul><li>tests/test_blog.py::test_author_required</li><li>tests/test_blog.py::test_update</li><li>tests/test_blog.py::test_create_update_validate[/1/update]</li><li>tests/test_blog.py::test_delete</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>61</span>
+<div>
+<h3>create</h3>
+<code>@login_required</code>
+<p><b>Caught</b> by tests/test_blog.py::test_login_required[/create]</p>
+<details><summary>The deletion</summary><pre>@@ -58,7 +58,6 @@
+ 
+ 
+ @bp.route(&quot;/create&quot;, methods=(&quot;GET&quot;, &quot;POST&quot;))
+<span class="minus">-@login_required</span>
+ def create():
+     &quot;&quot;&quot;Create a new post for the current user.&quot;&quot;&quot;
+     if request.method == &quot;POST&quot;:</pre></details>
+<details><summary>The 3 tests that run through it</summary><ul><li>tests/test_blog.py::test_login_required[/create]</li><li>tests/test_blog.py::test_create</li><li>tests/test_blog.py::test_create_update_validate[/create]</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>87</span>
+<div>
+<h3>update</h3>
+<code>@login_required</code>
+<p><b>Caught</b> by tests/test_blog.py::test_login_required[/1/update]</p>
+<details><summary>The deletion</summary><pre>@@ -84,7 +84,6 @@
+ 
+ 
+ @bp.route(&quot;/&lt;int:id&gt;/update&quot;, methods=(&quot;GET&quot;, &quot;POST&quot;))
+<span class="minus">-@login_required</span>
+ def update(id):
+     &quot;&quot;&quot;Update a post if the current user is the author.&quot;&quot;&quot;
+     post = get_post(id)</pre></details>
+<details><summary>The 5 tests that run through it</summary><ul><li>tests/test_blog.py::test_login_required[/1/update]</li><li>tests/test_blog.py::test_author_required</li><li>tests/test_blog.py::test_exists_required[/2/update]</li><li>tests/test_blog.py::test_update</li><li>tests/test_blog.py::test_create_update_validate[/1/update]</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>114</span>
+<div>
+<h3>delete</h3>
+<code>@login_required</code>
+<p><b>Caught</b> by tests/test_blog.py::test_login_required[/1/delete]</p>
+<details><summary>The deletion</summary><pre>@@ -111,7 +111,6 @@
+ 
+ 
+ @bp.route(&quot;/&lt;int:id&gt;/delete&quot;, methods=(&quot;POST&quot;,))
+<span class="minus">-@login_required</span>
+ def delete(id):
+     &quot;&quot;&quot;Delete a post.
+ </pre></details>
+<details><summary>The 4 tests that run through it</summary><ul><li>tests/test_blog.py::test_login_required[/1/delete]</li><li>tests/test_blog.py::test_author_required</li><li>tests/test_blog.py::test_exists_required[/2/delete]</li><li>tests/test_blog.py::test_delete</li></ul></details>
+</div>
+</article>
+</section>
+
+<footer>unguarded 0.1.0, 25 December 2026</footer>
+</main>
+</html>

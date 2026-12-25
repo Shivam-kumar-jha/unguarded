@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>full-stack-fastapi-template: would the tests notice?</title>
+<style>
+:root { color-scheme: light dark; --paper: #fff; --ink: #1b2533; --quiet: #56637a; --line: #d5dce6;
+  --wash: #f2f5f9; --gone: #b4142f; --kept: #17663f }
+@media (prefers-color-scheme: dark) { :root { --paper: #1b2433; --ink: #e7ecf4; --quiet: #a3b0c3;
+  --line: #38465c; --wash: #253044; --gone: #ff97a3; --kept: #86d9ad } }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--paper); color: var(--ink);
+  font: 1.0625rem/1.55 Seravek, "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", sans-serif }
+main { max-width: 58rem; margin: 0 auto; padding: 2.5rem 1.25rem 6rem }
+a { color: inherit; text-underline-offset: .15em }
+h1 { max-width: 19ch; margin: 2.75rem 0 1.25rem; font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.08;
+  font-weight: 600; letter-spacing: -.02em; text-wrap: balance }
+h2 { margin: 3.25rem 0 .5rem; padding-bottom: .5rem; border-bottom: 2px solid var(--ink); overflow-wrap: anywhere }
+h2, h3 { font-size: 1.0625rem; font-weight: 600 }
+h3 { margin: 0; overflow-wrap: anywhere }
+p { max-width: 64ch; margin: .75rem 0; text-wrap: pretty }
+code, pre { font: .9rem/1.6 ui-monospace, "Cascadia Code", Menlo, Consolas, "DejaVu Sans Mono", monospace }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 2rem }
+fieldset { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; margin: 2.25rem 0 0; padding: 0; border: 0 }
+legend { float: left; margin-right: 1.75rem; padding: 0; color: var(--quiet) }
+label { cursor: pointer }
+input { margin: 0 .3rem 0 0; accent-color: var(--ink) }
+article { display: grid; grid-template-columns: minmax(2rem, 6%) minmax(0, 1fr); gap: 0 1.25rem; padding: 1.25rem 0;
+  border-bottom: 1px solid var(--line) }
+article > span { padding-top: .15rem; text-align: right; color: var(--quiet); font-variant-numeric: tabular-nums }
+article p { margin: .35rem 0; overflow-wrap: anywhere }
+article > div > code { display: block; margin: .35rem 0; white-space: pre-wrap; overflow-wrap: anywhere }
+del { color: var(--gone); text-decoration-thickness: .1em }
+.caught b { color: var(--kept) }
+.gap b { color: var(--gone) }
+details { margin-top: .5rem }
+summary { cursor: pointer; color: var(--quiet) }
+pre, details ul { margin: .5rem 0 0; padding: .9rem 1.1rem; background: var(--wash); overflow-x: auto }
+details ul { list-style: none; overflow-wrap: anywhere }
+.minus { color: var(--gone) }
+.plus { color: var(--kept) }
+:focus-visible { outline: 3px solid var(--kept); outline-offset: 3px }
+main:has(#show-gap:checked) :is(.caught, .only-caught),
+main:has(#show-caught:checked) :is(.gap, .unclear, .only-gap) { display: none }
+footer { margin-top: 3rem; color: var(--quiet) }
+</style>
+<main>
+<header><span>full-stack-fastapi-template</span><span>58 passing tests</span></header>
+<h1>9 of 18 access checks can be deleted and every test still passes</h1>
+<p>Each check was switched off by itself, and the tests that use it were run again. A gap is not a hole in the application: the check is there, and it works. But if it were ever removed by mistake, no test would say so.</p>
+<fieldset><legend>Show</legend>
+<label><input type="radio" name="show" id="show-gap" checked> What the tests miss (9)</label>
+<label><input type="radio" name="show" id="show-caught"> What they catch (9)</label>
+<label><input type="radio" name="show" id="show-all"> Everything (18)</label>
+
+</fieldset>
+<section>
+<h2>app/api/deps.py</h2>
+<article class="gap">
+<span>44</span>
+<div>
+<h3>get_current_user</h3>
+<code><del>if not user.is_active</del></code>
+<p><b>Missed.</b> 37 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -41,8 +41,6 @@
+     user = session.get(User, token_data.sub)
+     if not user:
+         raise HTTPException(status_code=404, detail=&quot;User not found&quot;)
+<span class="minus">-    if not user.is_active:</span>
+<span class="minus">-        raise HTTPException(status_code=400, detail=&quot;Inactive user&quot;)</span>
+     return user
+ 
+ </pre></details>
+<details><summary>The 37 tests that run through it</summary><ul><li>tests/api/routes/test_items.py::test_create_item</li><li>tests/api/routes/test_items.py::test_read_item</li><li>tests/api/routes/test_items.py::test_read_item_not_found</li><li>tests/api/routes/test_items.py::test_read_item_not_enough_permissions</li><li>tests/api/routes/test_items.py::test_read_items</li><li>tests/api/routes/test_items.py::test_update_item</li><li>tests/api/routes/test_items.py::test_update_item_not_found</li><li>tests/api/routes/test_items.py::test_update_item_not_enough_permissions</li><li>tests/api/routes/test_items.py::test_delete_item</li><li>tests/api/routes/test_items.py::test_delete_item_not_found</li><li>tests/api/routes/test_items.py::test_delete_item_not_enough_permissions</li><li>tests/api/routes/test_login.py::test_use_access_token</li><li>tests/api/routes/test_users.py::test_get_users_superuser_me</li><li>tests/api/routes/test_users.py::test_get_users_normal_user_me</li><li>tests/api/routes/test_users.py::test_create_user_new_email</li><li>tests/api/routes/test_users.py::test_get_existing_user_as_superuser</li><li>tests/api/routes/test_users.py::test_get_non_existing_user_as_superuser</li><li>tests/api/routes/test_users.py::test_get_existing_user_current_user</li><li>tests/api/routes/test_users.py::test_get_existing_user_permissions_error</li><li>tests/api/routes/test_users.py::test_get_non_existing_user_permissions_error</li><li>tests/api/routes/test_users.py::test_create_user_existing_username</li><li>tests/api/routes/test_users.py::test_create_user_by_normal_user</li><li>tests/api/routes/test_users.py::test_retrieve_users</li><li>tests/api/routes/test_users.py::test_update_user_me</li><li>tests/api/routes/test_users.py::test_update_password_me</li><li>tests/api/routes/test_users.py::test_update_password_me_incorrect_password</li><li>tests/api/routes/test_users.py::test_update_user_me_email_exists</li><li>tests/api/routes/test_users.py::test_update_password_me_same_password_error</li><li>tests/api/routes/test_users.py::test_update_user</li><li>tests/api/routes/test_users.py::test_update_user_not_exists</li><li>tests/api/routes/test_users.py::test_update_user_email_exists</li><li>tests/api/routes/test_users.py::test_delete_user_me</li><li>tests/api/routes/test_users.py::test_delete_user_me_as_superuser</li><li>tests/api/routes/test_users.py::test_delete_user_super_user</li><li>tests/api/routes/test_users.py::test_delete_user_not_found</li><li>tests/api/routes/test_users.py::test_delete_user_current_super_user_error</li><li>tests/api/routes/test_users.py::test_delete_user_without_privileges</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>53</span>
+<div>
+<h3>get_current_active_superuser</h3>
+<code>if not current_user.is_superuser</code>
+<p><b>Caught</b> by tests/api/routes/test_users.py::test_create_user_by_normal_user</p>
+<details><summary>The deletion</summary><pre>@@ -50,8 +50,4 @@
+ 
+ 
+ def get_current_active_superuser(current_user: CurrentUser) -&gt; User:
+<span class="minus">-    if not current_user.is_superuser:</span>
+<span class="minus">-        raise HTTPException(</span>
+<span class="minus">-            status_code=403, detail=&quot;The user doesn&#x27;t have enough privileges&quot;</span>
+<span class="minus">-        )</span>
+     return current_user</pre></details>
+<details><summary>The 11 tests that run through it</summary><ul><li>tests/api/routes/test_users.py::test_create_user_new_email</li><li>tests/api/routes/test_users.py::test_create_user_existing_username</li><li>tests/api/routes/test_users.py::test_create_user_by_normal_user</li><li>tests/api/routes/test_users.py::test_retrieve_users</li><li>tests/api/routes/test_users.py::test_update_user</li><li>tests/api/routes/test_users.py::test_update_user_not_exists</li><li>tests/api/routes/test_users.py::test_update_user_email_exists</li><li>tests/api/routes/test_users.py::test_delete_user_super_user</li><li>tests/api/routes/test_users.py::test_delete_user_not_found</li><li>tests/api/routes/test_users.py::test_delete_user_current_super_user_error</li><li>tests/api/routes/test_users.py::test_delete_user_without_privileges</li></ul></details>
+</div>
+</article>
+</section>
+<section>
+<h2>app/api/routes/items.py</h2>
+<article class="gap">
+<span>32</span>
+<div>
+<h3>read_items</h3>
+<code>.where(<del>Item.owner_id == current_user.id</del>)</code>
+<p><b>Never run.</b> No test gets as far as this check.</p>
+<details><summary>The deletion</summary><pre>@@ -29,7 +29,7 @@
+         count_statement = (
+             select(func.count())
+             .select_from(Item)
+<span class="minus">-            .where(Item.owner_id == current_user.id)</span>
+<span class="plus">+            .where()</span>
+         )
+         count = session.exec(count_statement).one()
+         statement = (</pre></details>
+</div>
+</article>
+<article class="gap">
+<span>37</span>
+<div>
+<h3>read_items</h3>
+<code>.where(<del>Item.owner_id == current_user.id</del>)</code>
+<p><b>Never run.</b> No test gets as far as this check.</p>
+<details><summary>The deletion</summary><pre>@@ -34,7 +34,7 @@
+         count = session.exec(count_statement).one()
+         statement = (
+             select(Item)
+<span class="minus">-            .where(Item.owner_id == current_user.id)</span>
+<span class="plus">+            .where()</span>
+             .order_by(col(Item.created_at).desc())
+             .offset(skip)
+             .limit(limit)</pre></details>
+</div>
+</article>
+<article class="caught">
+<span>56</span>
+<div>
+<h3>read_item</h3>
+<code>if not current_user.is_superuser and (item.owner_id != current_user.id)</code>
+<p><b>Caught</b> by tests/api/routes/test_items.py::test_read_item_not_enough_permissions</p>
+<details><summary>The deletion</summary><pre>@@ -53,8 +53,6 @@
+     item = session.get(Item, id)
+     if not item:
+         raise HTTPException(status_code=404, detail=&quot;Item not found&quot;)
+<span class="minus">-    if not current_user.is_superuser and (item.owner_id != current_user.id):</span>
+<span class="minus">-        raise HTTPException(status_code=403, detail=&quot;Not enough permissions&quot;)</span>
+     return item
+ 
+ </pre></details>
+<details><summary>The 2 tests that run through it</summary><ul><li>tests/api/routes/test_items.py::test_read_item</li><li>tests/api/routes/test_items.py::test_read_item_not_enough_permissions</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>89</span>
+<div>
+<h3>update_item</h3>
+<code>if not current_user.is_superuser and (item.owner_id != current_user.id)</code>
+<p><b>Caught</b> by tests/api/routes/test_items.py::test_update_item_not_enough_permissions</p>
+<details><summary>The deletion</summary><pre>@@ -86,8 +86,6 @@
+     item = session.get(Item, id)
+     if not item:
+         raise HTTPException(status_code=404, detail=&quot;Item not found&quot;)
+<span class="minus">-    if not current_user.is_superuser and (item.owner_id != current_user.id):</span>
+<span class="minus">-        raise HTTPException(status_code=403, detail=&quot;Not enough permissions&quot;)</span>
+     update_dict = item_in.model_dump(exclude_unset=True)
+     item.sqlmodel_update(update_dict)
+     session.add(item)</pre></details>
+<details><summary>The 2 tests that run through it</summary><ul><li>tests/api/routes/test_items.py::test_update_item</li><li>tests/api/routes/test_items.py::test_update_item_not_enough_permissions</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>109</span>
+<div>
+<h3>delete_item</h3>
+<code>if not current_user.is_superuser and (item.owner_id != current_user.id)</code>
+<p><b>Caught</b> by tests/api/routes/test_items.py::test_delete_item_not_enough_permissions</p>
+<details><summary>The deletion</summary><pre>@@ -106,8 +106,6 @@
+     item = session.get(Item, id)
+     if not item:
+         raise HTTPException(status_code=404, detail=&quot;Item not found&quot;)
+<span class="minus">-    if not current_user.is_superuser and (item.owner_id != current_user.id):</span>
+<span class="minus">-        raise HTTPException(status_code=403, detail=&quot;Not enough permissions&quot;)</span>
+     session.delete(item)
+     session.commit()
+     return Message(message=&quot;Item deleted successfully&quot;)</pre></details>
+<details><summary>The 2 tests that run through it</summary><ul><li>tests/api/routes/test_items.py::test_delete_item</li><li>tests/api/routes/test_items.py::test_delete_item_not_enough_permissions</li></ul></details>
+</div>
+</article>
+</section>
+<section class="only-gap">
+<h2>app/api/routes/login.py</h2>
+<article class="gap">
+<span>35</span>
+<div>
+<h3>login_access_token</h3>
+<code>if <del>not user.is_active</del></code>
+<p><b>Missed.</b> 12 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -32,7 +32,7 @@
+     )
+     if not user:
+         raise HTTPException(status_code=400, detail=&quot;Incorrect email or password&quot;)
+<span class="minus">-    elif not user.is_active:</span>
+<span class="plus">+    elif False:</span>
+         raise HTTPException(status_code=400, detail=&quot;Inactive user&quot;)
+     access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+     return Token(</pre></details>
+<details><summary>The 12 tests that run through it</summary><ul><li>tests/api/routes/test_items.py::test_create_item</li><li>tests/api/routes/test_items.py::test_read_item_not_enough_permissions</li><li>tests/api/routes/test_login.py::test_get_access_token</li><li>tests/api/routes/test_login.py::test_use_access_token</li><li>tests/api/routes/test_login.py::test_recovery_password</li><li>tests/api/routes/test_login.py::test_reset_password</li><li>tests/api/routes/test_login.py::test_login_with_bcrypt_password_upgrades_to_argon2</li><li>tests/api/routes/test_login.py::test_login_with_argon2_password_keeps_hash</li><li>tests/api/routes/test_users.py::test_get_users_superuser_me</li><li>tests/api/routes/test_users.py::test_get_users_normal_user_me</li><li>tests/api/routes/test_users.py::test_get_existing_user_current_user</li><li>tests/api/routes/test_users.py::test_delete_user_me</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>89</span>
+<div>
+<h3>reset_password</h3>
+<code>if <del>not user.is_active</del></code>
+<p><b>Missed.</b> 1 test runs through this check. Without it, it still passes.</p>
+<details><summary>The deletion</summary><pre>@@ -86,7 +86,7 @@
+     if not user:
+         # Don&#x27;t reveal that the user doesn&#x27;t exist - use same error as invalid token
+         raise HTTPException(status_code=400, detail=&quot;Invalid token&quot;)
+<span class="minus">-    elif not user.is_active:</span>
+<span class="plus">+    elif False:</span>
+         raise HTTPException(status_code=400, detail=&quot;Inactive user&quot;)
+     user_in_update = UserUpdate(password=body.new_password)
+     crud.update_user(</pre></details>
+<details><summary>The test that runs through it</summary><ul><li>tests/api/routes/test_login.py::test_reset_password</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>102</span>
+<div>
+<h3>recover_password_html_content</h3>
+<code><del>Depends(get_current_active_superuser)</del></code>
+<p><b>Never run.</b> No test gets as far as this check.</p>
+<details><summary>The deletion</summary><pre>@@ -99,7 +99,7 @@
+ 
+ @router.post(
+     &quot;/password-recovery-html-content/{email}&quot;,
+<span class="minus">-    dependencies=[Depends(get_current_active_superuser)],</span>
+<span class="plus">+    dependencies=[],</span>
+     response_class=HTMLResponse,
+ )
+ def recover_password_html_content(email: str, session: SessionDep) -&gt; Any:</pre></details>
+</div>
+</article>
+</section>
+<section>
+<h2>app/api/routes/users.py</h2>
+<article class="gap">
+<span>34</span>
+<div>
+<h3>read_users</h3>
+<code><del>Depends(get_current_active_superuser)</del></code>
+<p><b>Missed.</b> 1 test runs through this check. Without it, it still passes.</p>
+<details><summary>The deletion</summary><pre>@@ -31,7 +31,7 @@
+ 
+ @router.get(
+     &quot;/&quot;,
+<span class="minus">-    dependencies=[Depends(get_current_active_superuser)],</span>
+<span class="plus">+    dependencies=[],</span>
+     response_model=UsersPublic,
+ )
+ def read_users(session: SessionDep, skip: int = 0, limit: int = 100) -&gt; Any:</pre></details>
+<details><summary>The test that runs through it</summary><ul><li>tests/api/routes/test_users.py::test_retrieve_users</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>55</span>
+<div>
+<h3>create_user</h3>
+<code>Depends(get_current_active_superuser)</code>
+<p><b>Caught</b> by tests/api/routes/test_users.py::test_create_user_by_normal_user</p>
+<details><summary>The deletion</summary><pre>@@ -52,7 +52,7 @@
+ 
+ 
+ @router.post(
+<span class="minus">-    &quot;/&quot;, dependencies=[Depends(get_current_active_superuser)], response_model=UserPublic</span>
+<span class="plus">+    &quot;/&quot;, dependencies=[], response_model=UserPublic</span>
+ )
+ def create_user(*, session: SessionDep, user_in: UserCreate) -&gt; Any:
+     &quot;&quot;&quot;</pre></details>
+<details><summary>The 3 tests that run through it</summary><ul><li>tests/api/routes/test_users.py::test_create_user_new_email</li><li>tests/api/routes/test_users.py::test_create_user_existing_username</li><li>tests/api/routes/test_users.py::test_create_user_by_normal_user</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>137</span>
+<div>
+<h3>delete_user_me</h3>
+<code>if current_user.is_superuser</code>
+<p><b>Caught</b> by tests/api/routes/test_users.py::test_delete_user_me_as_superuser</p>
+<details><summary>The deletion</summary><pre>@@ -134,10 +134,6 @@
+     &quot;&quot;&quot;
+     Delete own user.
+     &quot;&quot;&quot;
+<span class="minus">-    if current_user.is_superuser:</span>
+<span class="minus">-        raise HTTPException(</span>
+<span class="minus">-            status_code=403, detail=&quot;Super users are not allowed to delete themselves&quot;</span>
+<span class="minus">-        )</span>
+     session.delete(current_user)
+     session.commit()
+     return Message(message=&quot;User deleted successfully&quot;)</pre></details>
+<details><summary>The 2 tests that run through it</summary><ul><li>tests/api/routes/test_users.py::test_delete_user_me</li><li>tests/api/routes/test_users.py::test_delete_user_me_as_superuser</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>172</span>
+<div>
+<h3>read_user_by_id</h3>
+<code>if not current_user.is_superuser</code>
+<p><b>Caught</b> by tests/api/routes/test_users.py::test_get_existing_user_permissions_error</p>
+<details><summary>The deletion</summary><pre>@@ -169,11 +169,6 @@
+     user = session.get(User, user_id)
+     if user == current_user:
+         return user
+<span class="minus">-    if not current_user.is_superuser:</span>
+<span class="minus">-        raise HTTPException(</span>
+<span class="minus">-            status_code=403,</span>
+<span class="minus">-            detail=&quot;The user doesn&#x27;t have enough privileges&quot;,</span>
+<span class="minus">-        )</span>
+     if user is None:
+         raise HTTPException(status_code=404, detail=&quot;User not found&quot;)
+     return user</pre></details>
+<details><summary>The 4 tests that run through it</summary><ul><li>tests/api/routes/test_users.py::test_get_existing_user_as_superuser</li><li>tests/api/routes/test_users.py::test_get_non_existing_user_as_superuser</li><li>tests/api/routes/test_users.py::test_get_existing_user_permissions_error</li><li>tests/api/routes/test_users.py::test_get_non_existing_user_permissions_error</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>184</span>
+<div>
+<h3>update_user</h3>
+<code><del>Depends(get_current_active_superuser)</del></code>
+<p><b>Missed.</b> 3 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -181,7 +181,7 @@
+ 
+ @router.patch(
+     &quot;/{user_id}&quot;,
+<span class="minus">-    dependencies=[Depends(get_current_active_superuser)],</span>
+<span class="plus">+    dependencies=[],</span>
+     response_model=UserPublic,
+ )
+ def update_user(</pre></details>
+<details><summary>The 3 tests that run through it</summary><ul><li>tests/api/routes/test_users.py::test_update_user</li><li>tests/api/routes/test_users.py::test_update_user_not_exists</li><li>tests/api/routes/test_users.py::test_update_user_email_exists</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>214</span>
+<div>
+<h3>delete_user</h3>
+<code>Depends(get_current_active_superuser)</code>
+<p><b>Caught</b> by tests/api/routes/test_users.py::test_delete_user_without_privileges</p>
+<details><summary>The deletion</summary><pre>@@ -211,7 +211,7 @@
+     return db_user
+ 
+ 
+<span class="minus">-@router.delete(&quot;/{user_id}&quot;, dependencies=[Depends(get_current_active_superuser)])</span>
+<span class="plus">+@router.delete(&quot;/{user_id}&quot;, dependencies=[])</span>
+ def delete_user(
+     session: SessionDep, current_user: CurrentUser, user_id: uuid.UUID
+ ) -&gt; Message:</pre></details>
+<details><summary>The 4 tests that run through it</summary><ul><li>tests/api/routes/test_users.py::test_delete_user_super_user</li><li>tests/api/routes/test_users.py::test_delete_user_not_found</li><li>tests/api/routes/test_users.py::test_delete_user_current_super_user_error</li><li>tests/api/routes/test_users.py::test_delete_user_without_privileges</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>224</span>
+<div>
+<h3>delete_user</h3>
+<code>if user == current_user</code>
+<p><b>Caught</b> by tests/api/routes/test_users.py::test_delete_user_current_super_user_error</p>
+<details><summary>The deletion</summary><pre>@@ -221,10 +221,6 @@
+     user = session.get(User, user_id)
+     if not user:
+         raise HTTPException(status_code=404, detail=&quot;User not found&quot;)
+<span class="minus">-    if user == current_user:</span>
+<span class="minus">-        raise HTTPException(</span>
+<span class="minus">-            status_code=403, detail=&quot;Super users are not allowed to delete themselves&quot;</span>
+<span class="minus">-        )</span>
+     statement = delete(Item).where(col(Item.owner_id) == user_id)
+     session.exec(statement)
+     session.delete(user)</pre></details>
+<details><summary>The 2 tests that run through it</summary><ul><li>tests/api/routes/test_users.py::test_delete_user_super_user</li><li>tests/api/routes/test_users.py::test_delete_user_current_super_user_error</li></ul></details>
+</div>
+</article>
+</section>
+<section class="only-gap">
+<h2>app/api/routes/utils.py</h2>
+<article class="gap">
+<span>13</span>
+<div>
+<h3>test_email</h3>
+<code><del>Depends(get_current_active_superuser)</del></code>
+<p><b>Never run.</b> No test gets as far as this check.</p>
+<details><summary>The deletion</summary><pre>@@ -10,7 +10,7 @@
+ 
+ @router.post(
+     &quot;/test-email/&quot;,
+<span class="minus">-    dependencies=[Depends(get_current_active_superuser)],</span>
+<span class="plus">+    dependencies=[],</span>
+     status_code=201,
+ )
+ def test_email(email_to: EmailStr) -&gt; Message:</pre></details>
+</div>
+</article>
+</section>
+
+<footer>unguarded 0.1.0, 25 December 2026</footer>
+</main>
+</html>

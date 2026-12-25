@@ -73,6 +73,10 @@ would say so. The cure is one more test: make that request as someone who should
 ### In a pull request
 
 ```yaml
+- uses: actions/checkout@v5
+  with:
+    fetch-depth: 0                                   # so that origin/main is there to compare with
+# ... install your application and its tests ...
 - run: unguarded diff origin/main app                # fails if an access check was removed or changed
 - run: unguarded test app --known known-gaps.json    # fails if a new check comes without a test
 ```
@@ -134,14 +138,20 @@ suite with plain pytest, and puts the file back. That shares neither the switche
 tool.
 
 <!-- results: python evaluation/evaluate.py --table -->
+| Project | Framework | Tests | Access checks | Caught | Missed | Never run | Unclear | Same answer by hand |
+| --- | --- | --: | --: | --: | --: | --: | --: | --: |
+| [flask-tutorial](https://github.com/pallets/flask/tree/49943b5a94413a530761350f04e896f76e8d620e) | Flask | 24 | 5 | 5 | 0 | 0 | 0 | 5 of 5 |
+| [microblog-api](https://github.com/miguelgrinberg/microblog-api/tree/e250d7115b47010ff0e7051d5868485fff4e32fb) | Flask | 44 | 30 | 14 | 16 | 0 | 0 | 30 of 30 |
+| [full-stack-fastapi-template](https://github.com/fastapi/full-stack-fastapi-template/tree/7578e890e346fad139e34ce8900fd6b72ef7ccb1) | FastAPI | 58 | 18 | 9 | 5 | 4 | 0 | 18 of 18 |
+| [healthchecks](https://github.com/healthchecks/healthchecks/tree/54c16e9243a4e43a695ca24b1d547f266aa7fe17) | Django | 1806 | 167 | 80 | 85 | 2 | 0 | 167 of 167 |
 <!-- end of results -->
 
 The missed checks are gaps in tests, not vulnerabilities.
 
-**Does it find the right things?** In ten open-source projects it finds 1,123 access checks. Read one by one, 43 of
-them turned out to be [something else](evaluation/not_about_access.txt), such as a full quota. The same projects
-answer 401 or 403 in 317 places. The tool has a check for 285 of those, and 16 more are in `except` blocks, which it
-cannot switch off. The rules were tuned on these ten, so expect a little worse on yours.
+**Does it find the right things?** In ten open-source projects it finds 1,123 access checks. Going through them, and
+reading the doubtful ones in context, 43 turned out to be [something else](evaluation/not_about_access.txt), such as a
+full quota. The same projects answer 401 or 403 in 317 places. The tool has a check for 285 of those, and 16 more are
+in `except` blocks, which it cannot switch off. The rules were tuned on these ten, so expect a little worse on yours.
 [`survey.py`](evaluation/survey.py) counts again.
 
 **Is a switch the same as a deletion?** [Random programs](tests/test_same_behaviour.py) are run in three versions: as
@@ -177,6 +187,7 @@ alone, and in FastAPI and Flask every route has one.
 ## Working on it
 
 ```console
+python -m pip install --upgrade pip
 pip install -e . --group dev
 pytest -n auto
 ruff check . && ruff format --check . && mypy

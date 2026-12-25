@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>unguarded: delete an access check, and see whether the tests notice</title>
+<style>
+:root { color-scheme: light dark; --paper: #fff; --ink: #1b2533; --quiet: #56637a; --line: #d5dce6;
+  --wash: #f2f5f9; --gone: #b4142f; --kept: #17663f }
+@media (prefers-color-scheme: dark) { :root { --paper: #1b2433; --ink: #e7ecf4; --quiet: #a3b0c3;
+  --line: #38465c; --wash: #253044; --gone: #ff97a3; --kept: #86d9ad } }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--paper); color: var(--ink);
+  font: 1.0625rem/1.55 Seravek, "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", sans-serif }
+main { max-width: 58rem; margin: 0 auto; padding: 2.5rem 1.25rem 6rem }
+a { color: inherit; text-underline-offset: .15em }
+h1 { max-width: 19ch; margin: 2.75rem 0 1.25rem; font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.08;
+  font-weight: 600; letter-spacing: -.02em; text-wrap: balance }
+h2 { margin: 3.25rem 0 .5rem; padding-bottom: .5rem; border-bottom: 2px solid var(--ink); overflow-wrap: anywhere }
+h2, h3 { font-size: 1.0625rem; font-weight: 600 }
+h3 { margin: 0; overflow-wrap: anywhere }
+p { max-width: 64ch; margin: .75rem 0; text-wrap: pretty }
+code, pre { font: .9rem/1.6 ui-monospace, "Cascadia Code", Menlo, Consolas, "DejaVu Sans Mono", monospace }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 2rem }
+fieldset { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; margin: 2.25rem 0 0; padding: 0; border: 0 }
+legend { float: left; margin-right: 1.75rem; padding: 0; color: var(--quiet) }
+label { cursor: pointer }
+input { margin: 0 .3rem 0 0; accent-color: var(--ink) }
+article { display: grid; grid-template-columns: minmax(2rem, 6%) minmax(0, 1fr); gap: 0 1.25rem; padding: 1.25rem 0;
+  border-bottom: 1px solid var(--line) }
+article > span { padding-top: .15rem; text-align: right; color: var(--quiet); font-variant-numeric: tabular-nums }
+article p { margin: .35rem 0; overflow-wrap: anywhere }
+article > div > code { display: block; margin: .35rem 0; white-space: pre-wrap; overflow-wrap: anywhere }
+del { color: var(--gone); text-decoration-thickness: .1em }
+.caught b { color: var(--kept) }
+.gap b { color: var(--gone) }
+details { margin-top: .5rem }
+summary { cursor: pointer; color: var(--quiet) }
+pre, details ul { margin: .5rem 0 0; padding: .9rem 1.1rem; background: var(--wash); overflow-x: auto }
+details ul { list-style: none; overflow-wrap: anywhere }
+.minus { color: var(--gone) }
+.plus { color: var(--kept) }
+:focus-visible { outline: 3px solid var(--kept); outline-offset: 3px }
+main:has(#show-gap:checked) :is(.caught, .only-caught),
+main:has(#show-caught:checked) :is(.gap, .unclear, .only-gap) { display: none }
+footer { margin-top: 3rem; color: var(--quiet) }
+</style>
+<main>
+<header><span>unguarded</span><a href="https://github.com/Shivam-kumar-jha/unguarded">Code and documentation</a></header>
+<h1>Delete an access check. Would the tests notice?</h1>
+<p>Is this person logged in? Is this record theirs? When a check like that gets lost, nothing breaks, and only a test
+can tell. This tool finds the access checks in a Python web application, switches each one off by itself, and runs the
+tests. These are its reports for some open-source projects.</p>
+<p>They show gaps in tests, not vulnerabilities. Every check listed here is in place, and works.</p>
+<h2>Projects</h2>
+<article><span>0</span><div><h3><a href="flask-tutorial.html">flask-tutorial</a></h3><p>of its 5 access checks can be deleted without a test failing. Flask, 24 tests.</p></div></article>
+<article><span>16</span><div><h3><a href="microblog-api.html">microblog-api</a></h3><p>of its 30 access checks can be deleted without a test failing. Flask, 44 tests.</p></div></article>
+<article><span>9</span><div><h3><a href="full-stack-fastapi-template.html">full-stack-fastapi-template</a></h3><p>of its 18 access checks can be deleted without a test failing. FastAPI, 58 tests.</p></div></article>
+<article><span>87</span><div><h3><a href="healthchecks.html">healthchecks</a></h3><p>of its 167 access checks can be deleted without a test failing. Django, 1,806 tests.</p></div></article>
+</main>
+</html>

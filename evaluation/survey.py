@@ -4,8 +4,8 @@
 
 Two questions:
 
-* How much of what it finds is something else? Every finding was read, and those that are not
-  about who is asking are listed in not_about_access.txt, with the reason.
+* How much of what it finds is something else? All findings were looked at, the doubtful ones
+  in their context. Those that are not about who is asking are in not_about_access.txt.
 * How much does it overlook? This looks for every place that answers 401 or 403, and asks
   whether the finder has a check that explains it. (Overlooked queries are not counted.)
 """

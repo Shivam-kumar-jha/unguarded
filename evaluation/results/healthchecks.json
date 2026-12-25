@@ -1,0 +1,1346 @@
+{
+ "framework": "Django",
+ "repository": "https://github.com/healthchecks/healthchecks",
+ "commit": "54c16e9243a4e43a695ca24b1d547f266aa7fe17",
+ "tool": "unguarded 0.1.0",
+ "tests": 1806,
+ "seconds": 389.0,
+ "checks": [
+  {
+   "id": "hc/accounts/management/commands/senddeletionscheduled.py::Command.members::filter",
+   "line": 25,
+   "code": ".filter(memberships__project__owner=user)",
+   "status": "missed",
+   "tests": 6,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/accounts/models.py::Project.invite::filter",
+   "line": 501,
+   "code": ".filter(user=user)",
+   "status": "caught",
+   "tests": 9,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/accounts/views.py::signup_csrf::check",
+   "line": 211,
+   "code": "if not settings.REGISTRATION_OPEN or request.user.is_authenticated",
+   "status": "caught",
+   "tests": 2,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/accounts/views.py::signup::check",
+   "line": 219,
+   "code": "if not settings.REGISTRATION_OPEN or request.user.is_authenticated",
+   "status": "caught",
+   "tests": 12,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/accounts/views.py::profile::decorator",
+   "line": 287,
+   "code": "@login_required",
+   "status": "caught",
+   "tests": 31,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/accounts/views.py::profile::filter",
+   "line": 323,
+   "code": ".get(member__user=request.user)",
+   "status": "caught",
+   "tests": 2,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/accounts/views.py::profile::filter#2",
+   "line": 328,
+   "code": ".filter(user=request.user)",
+   "status": "missed",
+   "tests": 1,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/accounts/views.py::add_project::decorator",
+   "line": 346,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 2,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/accounts/views.py::project::decorator",
+   "line": 361,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 48,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/accounts/views.py::project::filter",
+   "line": 370,
+   "code": ".get_object_or_404(user=request.user)",
+   "status": "caught",
+   "tests": 22,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/accounts/views.py::project::check",
+   "line": 386,
+   "code": "if not rw",
+   "status": "caught",
+   "tests": 4,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/accounts/views.py::project::check#2",
+   "line": 400,
+   "code": "if not rw",
+   "status": "caught",
+   "tests": 2,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/accounts/views.py::project::check#3",
+   "line": 414,
+   "code": "if not is_manager",
+   "status": "caught",
+   "tests": 12,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/accounts/views.py::project::check#4",
+   "line": 440,
+   "code": "if not is_manager",
+   "status": "caught",
+   "tests": 5,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/accounts/views.py::project::check#5",
+   "line": 461,
+   "code": "if not rw",
+   "status": "caught",
+   "tests": 3,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/accounts/views.py::project::check#6",
+   "line": 473,
+   "code": "if not is_owner",
+   "status": "caught",
+   "tests": 4,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/accounts/views.py::project::check#7",
+   "line": 500,
+   "code": "if not is_owner",
+   "status": "caught",
+   "tests": 2,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/accounts/views.py::project::check#8",
+   "line": 509,
+   "code": "if not tr or tr.user != request.user",
+   "status": "caught",
+   "tests": 4,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/accounts/views.py::project::check#9",
+   "line": 534,
+   "code": "if not tr or tr.user != request.user",
+   "status": "caught",
+   "tests": 2,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/accounts/views.py::notifications::decorator",
+   "line": 545,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 6,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/accounts/views.py::set_password::decorator",
+   "line": 577,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 9,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/accounts/views.py::set_password::decorator#2",
+   "line": 579,
+   "code": "@require_sudo_mode",
+   "status": "caught",
+   "tests": 9,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/accounts/views.py::change_email::decorator",
+   "line": 601,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 7,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/accounts/views.py::change_email::decorator#2",
+   "line": 602,
+   "code": "@require_sudo_mode",
+   "status": "caught",
+   "tests": 7,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/accounts/views.py::close::decorator",
+   "line": 683,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 5,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/accounts/views.py::close::decorator#2",
+   "line": 684,
+   "code": "@require_sudo_mode",
+   "status": "caught",
+   "tests": 5,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/accounts/views.py::close::filter",
+   "line": 691,
+   "code": ".filter(user=user)",
+   "status": "missed",
+   "tests": 2,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/accounts/views.py::remove_project::decorator",
+   "line": 709,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 2,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/accounts/views.py::remove_project::filter",
+   "line": 711,
+   "code": ".get_object_or_404(owner=request.user)",
+   "status": "caught",
+   "tests": 2,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/accounts/views.py::add_webauthn::decorator",
+   "line": 718,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 6,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/accounts/views.py::add_webauthn::decorator#2",
+   "line": 719,
+   "code": "@require_sudo_mode",
+   "status": "caught",
+   "tests": 6,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/accounts/views.py::add_totp::decorator",
+   "line": 754,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 6,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/accounts/views.py::add_totp::decorator#2",
+   "line": 755,
+   "code": "@require_sudo_mode",
+   "status": "caught",
+   "tests": 6,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/accounts/views.py::remove_totp::decorator",
+   "line": 789,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 4,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/accounts/views.py::remove_totp::decorator#2",
+   "line": 790,
+   "code": "@require_sudo_mode",
+   "status": "caught",
+   "tests": 4,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/accounts/views.py::remove_credential::decorator",
+   "line": 803,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 6,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/accounts/views.py::remove_credential::decorator#2",
+   "line": 804,
+   "code": "@require_sudo_mode",
+   "status": "caught",
+   "tests": 6,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/accounts/views.py::remove_credential::filter",
+   "line": 810,
+   "code": ".get(user=request.user)",
+   "status": "caught",
+   "tests": 4,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/accounts/views.py::appearance::decorator",
+   "line": 927,
+   "code": "@login_required",
+   "status": "never run",
+   "tests": 0,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/api/decorators.py::authorize.wrapper::check",
+   "line": 56,
+   "code": "if len(api_key) != 32",
+   "status": "caught",
+   "tests": 140,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/api/decorators.py::authorize.wrapper::check#2",
+   "line": 60,
+   "code": "if project is None",
+   "status": "caught",
+   "tests": 135,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/api/decorators.py::authorize_read.wrapper::check",
+   "line": 79,
+   "code": "if len(api_key) != 32",
+   "status": "caught",
+   "tests": 39,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/api/decorators.py::authorize_read.wrapper::check#2",
+   "line": 83,
+   "code": "if project is None",
+   "status": "caught",
+   "tests": 37,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/api/views.py::get_checks::decorator",
+   "line": 431,
+   "code": "@authorize_read",
+   "status": "caught",
+   "tests": 17,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/api/views.py::create_check::decorator",
+   "line": 460,
+   "code": "@authorize",
+   "status": "caught",
+   "tests": 60,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/api/views.py::create_check::check",
+   "line": 470,
+   "code": "if request.project.num_checks_available() <= 0",
+   "status": "caught",
+   "tests": 23,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/api/views.py::channels::decorator",
+   "line": 495,
+   "code": "@authorize",
+   "status": "caught",
+   "tests": 3,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/api/views.py::get_check::decorator",
+   "line": 502,
+   "code": "@authorize_read",
+   "status": "caught",
+   "tests": 5,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/api/views.py::get_check::check",
+   "line": 505,
+   "code": "if check.project_id != request.project.id",
+   "status": "missed",
+   "tests": 4,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/api/views.py::get_check_by_unique_key::decorator",
+   "line": 513,
+   "code": "@authorize_read",
+   "status": "caught",
+   "tests": 3,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/api/views.py::update_check::decorator",
+   "line": 521,
+   "code": "@authorize",
+   "status": "caught",
+   "tests": 43,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/api/views.py::update_check::check",
+   "line": 524,
+   "code": "if check.project_id != request.project.id",
+   "status": "caught",
+   "tests": 41,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/api/views.py::delete_check::decorator",
+   "line": 542,
+   "code": "@authorize",
+   "status": "caught",
+   "tests": 5,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/api/views.py::delete_check::check",
+   "line": 547,
+   "code": "if check.project_id != request.project.id",
+   "status": "missed",
+   "tests": 3,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/api/views.py::pause::decorator",
+   "line": 568,
+   "code": "@authorize",
+   "status": "caught",
+   "tests": 8,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/api/views.py::pause::check",
+   "line": 571,
+   "code": "if check.project_id != request.project.id",
+   "status": "caught",
+   "tests": 6,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/api/views.py::resume::decorator",
+   "line": 595,
+   "code": "@authorize",
+   "status": "caught",
+   "tests": 6,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/api/views.py::resume::check",
+   "line": 598,
+   "code": "if check.project_id != request.project.id",
+   "status": "caught",
+   "tests": 4,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/api/views.py::pings::decorator",
+   "line": 617,
+   "code": "@authorize",
+   "status": "caught",
+   "tests": 10,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/api/views.py::pings::check",
+   "line": 620,
+   "code": "if check.project_id != request.project.id",
+   "status": "missed",
+   "tests": 8,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/api/views.py::ping_body::decorator",
+   "line": 647,
+   "code": "@authorize",
+   "status": "caught",
+   "tests": 9,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/api/views.py::ping_body::check",
+   "line": 650,
+   "code": "if check.project_id != request.project.id",
+   "status": "caught",
+   "tests": 7,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/api/views.py::flips::check",
+   "line": 672,
+   "code": "if check.project_id != request.project.id",
+   "status": "missed",
+   "tests": 10,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/api/views.py::flips_by_uuid::decorator",
+   "line": 696,
+   "code": "@authorize_read",
+   "status": "caught",
+   "tests": 10,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/api/views.py::flips_by_unique_key::decorator",
+   "line": 704,
+   "code": "@authorize_read",
+   "status": "caught",
+   "tests": 1,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/api/views.py::badges::decorator",
+   "line": 714,
+   "code": "@authorize_read",
+   "status": "caught",
+   "tests": 3,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/api/views.py::metrics::check",
+   "line": 882,
+   "code": "if key != settings.METRICS_KEY",
+   "status": "caught",
+   "tests": 4,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/front/views.py::_get_check_for_user::filter",
+   "line": 136,
+   "code": ".get_object_or_404(user=request.user)",
+   "status": "caught",
+   "tests": 39,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/front/views.py::_get_rw_check_for_user::check",
+   "line": 142,
+   "code": "if not rw",
+   "status": "caught",
+   "tests": 66,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/front/views.py::_get_channel_for_user::filter",
+   "line": 160,
+   "code": ".get_object_or_404(user=request.user)",
+   "status": "caught",
+   "tests": 22,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/front/views.py::_get_rw_channel_for_user::check",
+   "line": 166,
+   "code": "if not rw",
+   "status": "caught",
+   "tests": 55,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/front/views.py::_get_project_for_user::filter",
+   "line": 182,
+   "code": ".get_object_or_404(user=request.user)",
+   "status": "caught",
+   "tests": 58,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/front/views.py::_get_rw_project_for_user::check",
+   "line": 191,
+   "code": "if not rw",
+   "status": "caught",
+   "tests": 218,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/front/views.py::checks::decorator",
+   "line": 223,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 49,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/front/views.py::status::check",
+   "line": 318,
+   "code": "if not request.user.is_authenticated",
+   "status": "caught",
+   "tests": 4,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/front/views.py::switch_channel::decorator",
+   "line": 343,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 6,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/front/views.py::index::check",
+   "line": 387,
+   "code": "if not request.user.is_authenticated",
+   "status": "caught",
+   "tests": 4,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/front/views.py::projects_menu::decorator",
+   "line": 423,
+   "code": "@login_required",
+   "status": "caught",
+   "tests": 2,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/front/views.py::add_check::decorator",
+   "line": 530,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 15,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/front/views.py::update_name::decorator",
+   "line": 559,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 11,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/front/views.py::filtering_rules::decorator",
+   "line": 582,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 5,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/front/views.py::update_timeout::decorator",
+   "line": 607,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 19,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/front/views.py::oncalendar_preview::decorator",
+   "line": 693,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 4,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/front/views.py::ping_details::decorator",
+   "line": 744,
+   "code": "@login_required",
+   "status": "caught",
+   "tests": 24,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/front/views.py::ping_body::decorator",
+   "line": 811,
+   "code": "@login_required",
+   "status": "caught",
+   "tests": 8,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/front/views.py::pause::decorator",
+   "line": 831,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 7,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/front/views.py::resume::decorator",
+   "line": 859,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 4,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/front/views.py::remove_check::decorator",
+   "line": 877,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 5,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/front/views.py::clear_events::decorator",
+   "line": 887,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 5,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/front/views.py::log::decorator",
+   "line": 968,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 11,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/front/views.py::details::decorator",
+   "line": 1008,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 36,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/front/views.py::uncloak::decorator",
+   "line": 1050,
+   "code": "@login_required",
+   "status": "caught",
+   "tests": 4,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/front/views.py::transfer::decorator",
+   "line": 1059,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 11,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/front/views.py::copy::decorator",
+   "line": 1085,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 4,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/front/views.py::status_single::check",
+   "line": 1129,
+   "code": "if not request.user.is_authenticated",
+   "status": "caught",
+   "tests": 10,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/front/views.py::badges::decorator",
+   "line": 1160,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 9,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/front/views.py::channels::decorator",
+   "line": 1210,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 106,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/front/views.py::channels::check",
+   "line": 1215,
+   "code": "if not rw",
+   "status": "caught",
+   "tests": 9,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/front/views.py::channel_checks::decorator",
+   "line": 1286,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 5,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/front/views.py::update_channel_name::decorator",
+   "line": 1298,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 5,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/front/views.py::send_test_notification::decorator",
+   "line": 1311,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 10,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/front/views.py::remove_channel::decorator",
+   "line": 1348,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 5,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/front/views.py::edit_channel::decorator",
+   "line": 1357,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 46,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/front/views.py::log_events::check",
+   "line": 1409,
+   "code": "if not request.user.is_authenticated",
+   "status": "caught",
+   "tests": 15,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/integrations/apprise/views.py::apprise_form::decorator",
+   "line": 17,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 4,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/apprise/views.py::add::decorator",
+   "line": 38,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 3,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/call/views.py::add::decorator",
+   "line": 18,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 6,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/discord/views.py::add::decorator",
+   "line": 25,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 2,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/discord/views.py::add_complete::decorator",
+   "line": 46,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 6,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/discord/views.py::add_complete::check",
+   "line": 48,
+   "code": "if \"add_discord\" not in request.session",
+   "status": "missed",
+   "tests": 6,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/discord/views.py::add_complete::check#2",
+   "line": 59,
+   "code": "if request.GET.get(\"state\") != state",
+   "status": "caught",
+   "tests": 4,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/integrations/email/views.py::add::decorator",
+   "line": 68,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 10,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/github/views.py::add::decorator",
+   "line": 27,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 2,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/github/views.py::select::decorator",
+   "line": 45,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 10,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/github/views.py::select::check",
+   "line": 47,
+   "code": "if \"add_github_project\" not in request.session",
+   "status": "caught",
+   "tests": 10,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/integrations/github/views.py::select::check#2",
+   "line": 56,
+   "code": "if request.GET.get(\"state\") != state",
+   "status": "caught",
+   "tests": 4,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/integrations/github/views.py::select::check#3",
+   "line": 69,
+   "code": "if \"add_github_token\" not in request.session",
+   "status": "caught",
+   "tests": 5,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/integrations/github/views.py::save::decorator",
+   "line": 93,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 7,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/github/views.py::save::check",
+   "line": 97,
+   "code": "if \"add_github_token\" not in request.session",
+   "status": "caught",
+   "tests": 5,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/integrations/github/views.py::save::check#2",
+   "line": 116,
+   "code": "if repo_name not in repos",
+   "status": "caught",
+   "tests": 2,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/integrations/googlechat/views.py::add::decorator",
+   "line": 20,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 3,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/gotify/views.py::gotify_form::decorator",
+   "line": 15,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 7,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/gotify/views.py::add::decorator",
+   "line": 50,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 6,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/group/views.py::add::decorator",
+   "line": 40,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 5,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/matrix/views.py::add::decorator",
+   "line": 19,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 7,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/mattermost/views.py::add::decorator",
+   "line": 22,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 3,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/msteamsw/views.py::add_msteams::decorator",
+   "line": 17,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 3,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/ntfy/views.py::add::decorator",
+   "line": 43,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 6,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/opsgenie/views.py::add::decorator",
+   "line": 18,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 5,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/pagertree/views.py::add::decorator",
+   "line": 20,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 4,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/pd/views.py::add::decorator",
+   "line": 28,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 5,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/pd/views.py::add_complete::decorator",
+   "line": 62,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 3,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/pd/views.py::add_complete::check",
+   "line": 69,
+   "code": "if request.GET.get(\"state\") != state",
+   "status": "caught",
+   "tests": 3,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/integrations/po/views.py::po_form::decorator",
+   "line": 34,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 2,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/po/views.py::add::decorator",
+   "line": 56,
+   "code": "@login_required",
+   "status": "caught",
+   "tests": 12,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/integrations/po/views.py::add::check",
+   "line": 88,
+   "code": "if \"pushover\" not in request.session",
+   "status": "caught",
+   "tests": 7,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/integrations/po/views.py::add::check#2",
+   "line": 92,
+   "code": "if request.GET.get(\"state\") != state",
+   "status": "caught",
+   "tests": 6,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/integrations/prometheus/views.py::add_prometheus::decorator",
+   "line": 26,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 1,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/prometheus/views.py::metrics::check",
+   "line": 42,
+   "code": "if not key.startswith(\"Bearer \")",
+   "status": "caught",
+   "tests": 3,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/integrations/prometheus/views.py::metrics::check#2",
+   "line": 51,
+   "code": "if project is None",
+   "status": "caught",
+   "tests": 10,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/integrations/pushbullet/views.py::add::decorator",
+   "line": 26,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 2,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/pushbullet/views.py::add_complete::decorator",
+   "line": 55,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 5,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/pushbullet/views.py::add_complete::check",
+   "line": 57,
+   "code": "if \"add_pushbullet\" not in request.session",
+   "status": "missed",
+   "tests": 5,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/pushbullet/views.py::add_complete::check#2",
+   "line": 68,
+   "code": "if request.GET.get(\"state\") != state",
+   "status": "caught",
+   "tests": 3,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/integrations/rocketchat/views.py::add::decorator",
+   "line": 22,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 3,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/shell/views.py::shell_form::decorator",
+   "line": 17,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 6,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/shell/views.py::add::decorator",
+   "line": 46,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 5,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/signal/views.py::add_signal::decorator",
+   "line": 57,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 11,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/signal/views.py::signal_captcha::decorator",
+   "line": 65,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 4,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/signal/views.py::signal_captcha::check",
+   "line": 67,
+   "code": "if not request.user.is_superuser",
+   "status": "caught",
+   "tests": 4,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/integrations/signal/views.py::verify_signal_number::decorator",
+   "line": 99,
+   "code": "@login_required",
+   "status": "caught",
+   "tests": 9,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/integrations/slack/views.py::add::decorator",
+   "line": 25,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 4,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/slack/views.py::add_btn::decorator",
+   "line": 58,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 3,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/slack/views.py::add_complete::decorator",
+   "line": 83,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 5,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/slack/views.py::add_complete::check",
+   "line": 85,
+   "code": "if \"add_slack\" not in request.session",
+   "status": "missed",
+   "tests": 5,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/slack/views.py::add_complete::check#2",
+   "line": 95,
+   "code": "if request.GET.get(\"state\") != state",
+   "status": "caught",
+   "tests": 4,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/integrations/sms/views.py::add::decorator",
+   "line": 54,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 10,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/spike/views.py::add_spike::decorator",
+   "line": 17,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 4,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/telegram/views.py::telegram_bot::check",
+   "line": 63,
+   "code": "if t != settings.TELEGRAM_WEBHOOK_TOKEN",
+   "status": "caught",
+   "tests": 1,
+   "a_test_failed_by_hand": true
+  },
+  {
+   "id": "hc/integrations/telegram/views.py::add::decorator",
+   "line": 112,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 7,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/trello/views.py::add::decorator",
+   "line": 26,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 6,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/trello/views.py::trello_settings::decorator",
+   "line": 77,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 3,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/victorops/views.py::add::decorator",
+   "line": 17,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 4,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/webhook/views.py::add::decorator",
+   "line": 54,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 14,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/whatsapp/views.py::add::decorator",
+   "line": 52,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 6,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/integrations/zulip/views.py::add::decorator",
+   "line": 17,
+   "code": "@login_required",
+   "status": "missed",
+   "tests": 9,
+   "a_test_failed_by_hand": false
+  },
+  {
+   "id": "hc/payments/views.py::billing::decorator",
+   "line": 14,
+   "code": "@login_required",
+   "status": "never run",
+   "tests": 0,
+   "a_test_failed_by_hand": false
+  }
+ ]
+}

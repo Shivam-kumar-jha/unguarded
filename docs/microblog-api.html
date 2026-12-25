@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>microblog-api: would the tests notice?</title>
+<style>
+:root { color-scheme: light dark; --paper: #fff; --ink: #1b2533; --quiet: #56637a; --line: #d5dce6;
+  --wash: #f2f5f9; --gone: #b4142f; --kept: #17663f }
+@media (prefers-color-scheme: dark) { :root { --paper: #1b2433; --ink: #e7ecf4; --quiet: #a3b0c3;
+  --line: #38465c; --wash: #253044; --gone: #ff97a3; --kept: #86d9ad } }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--paper); color: var(--ink);
+  font: 1.0625rem/1.55 Seravek, "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", sans-serif }
+main { max-width: 58rem; margin: 0 auto; padding: 2.5rem 1.25rem 6rem }
+a { color: inherit; text-underline-offset: .15em }
+h1 { max-width: 19ch; margin: 2.75rem 0 1.25rem; font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.08;
+  font-weight: 600; letter-spacing: -.02em; text-wrap: balance }
+h2 { margin: 3.25rem 0 .5rem; padding-bottom: .5rem; border-bottom: 2px solid var(--ink); overflow-wrap: anywhere }
+h2, h3 { font-size: 1.0625rem; font-weight: 600 }
+h3 { margin: 0; overflow-wrap: anywhere }
+p { max-width: 64ch; margin: .75rem 0; text-wrap: pretty }
+code, pre { font: .9rem/1.6 ui-monospace, "Cascadia Code", Menlo, Consolas, "DejaVu Sans Mono", monospace }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 2rem }
+fieldset { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; margin: 2.25rem 0 0; padding: 0; border: 0 }
+legend { float: left; margin-right: 1.75rem; padding: 0; color: var(--quiet) }
+label { cursor: pointer }
+input { margin: 0 .3rem 0 0; accent-color: var(--ink) }
+article { display: grid; grid-template-columns: minmax(2rem, 6%) minmax(0, 1fr); gap: 0 1.25rem; padding: 1.25rem 0;
+  border-bottom: 1px solid var(--line) }
+article > span { padding-top: .15rem; text-align: right; color: var(--quiet); font-variant-numeric: tabular-nums }
+article p { margin: .35rem 0; overflow-wrap: anywhere }
+article > div > code { display: block; margin: .35rem 0; white-space: pre-wrap; overflow-wrap: anywhere }
+del { color: var(--gone); text-decoration-thickness: .1em }
+.caught b { color: var(--kept) }
+.gap b { color: var(--gone) }
+details { margin-top: .5rem }
+summary { cursor: pointer; color: var(--quiet) }
+pre, details ul { margin: .5rem 0 0; padding: .9rem 1.1rem; background: var(--wash); overflow-x: auto }
+details ul { list-style: none; overflow-wrap: anywhere }
+.minus { color: var(--gone) }
+.plus { color: var(--kept) }
+:focus-visible { outline: 3px solid var(--kept); outline-offset: 3px }
+main:has(#show-gap:checked) :is(.caught, .only-caught),
+main:has(#show-caught:checked) :is(.gap, .unclear, .only-gap) { display: none }
+footer { margin-top: 3rem; color: var(--quiet) }
+</style>
+<main>
+<header><span>microblog-api</span><span>44 passing tests</span></header>
+<h1>16 of 30 access checks can be deleted and every test still passes</h1>
+<p>Each check was switched off by itself, and the tests that use it were run again. A gap is not a hole in the application: the check is there, and it works. But if it were ever removed by mistake, no test would say so.</p>
+<fieldset><legend>Show</legend>
+<label><input type="radio" name="show" id="show-gap" checked> What the tests miss (16)</label>
+<label><input type="radio" name="show" id="show-caught"> What they catch (14)</label>
+<label><input type="radio" name="show" id="show-all"> Everything (30)</label>
+
+</fieldset>
+<section>
+<h2>api/posts.py</h2>
+<article class="caught">
+<span>18</span>
+<div>
+<h3>new</h3>
+<code>@authenticate(token_auth)</code>
+<p><b>Caught</b> by tests/test_posts.py::PostTests::test_delete_post</p>
+<details><summary>The deletion</summary><pre>@@ -15,7 +15,6 @@
+ 
+ 
+ @posts.route(&#x27;/posts&#x27;, methods=[&#x27;POST&#x27;])
+<span class="minus">-@authenticate(token_auth)</span>
+ @body(post_schema)
+ @response(post_schema, 201)
+ def new(args):</pre></details>
+<details><summary>The 3 tests that run through it</summary><ul><li>tests/test_posts.py::PostTests::test_delete_post</li><li>tests/test_posts.py::PostTests::test_edit_post</li><li>tests/test_posts.py::PostTests::test_new_post</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>31</span>
+<div>
+<h3>get</h3>
+<code><del>@authenticate(token_auth)</del></code>
+<p><b>Missed.</b> 4 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -28,7 +28,6 @@
+ 
+ 
+ @posts.route(&#x27;/posts/&lt;int:id&gt;&#x27;, methods=[&#x27;GET&#x27;])
+<span class="minus">-@authenticate(token_auth)</span>
+ @response(post_schema)
+ @other_responses({404: &#x27;Post not found&#x27;})
+ def get(id):</pre></details>
+<details><summary>The 4 tests that run through it</summary><ul><li>tests/test_posts.py::PostTests::test_delete_post</li><li>tests/test_posts.py::PostTests::test_edit_post</li><li>tests/test_posts.py::PostTests::test_new_post</li><li>tests/test_posts.py::PostTests::test_permissions</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>40</span>
+<div>
+<h3>all</h3>
+<code><del>@authenticate(token_auth)</del></code>
+<p><b>Missed.</b> 9 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -37,7 +37,6 @@
+ 
+ 
+ @posts.route(&#x27;/posts&#x27;, methods=[&#x27;GET&#x27;])
+<span class="minus">-@authenticate(token_auth)</span>
+ @paginated_response(posts_schema, order_by=Post.timestamp,
+                     order_direction=&#x27;desc&#x27;,
+                     pagination_schema=DateTimePaginationSchema)</pre></details>
+<details><summary>The 9 tests that run through it</summary><ul><li>tests/test_pagination.py::PaginationTests::test_pagination_after_desc</li><li>tests/test_pagination.py::PaginationTests::test_pagination_custom_limit</li><li>tests/test_pagination.py::PaginationTests::test_pagination_default</li><li>tests/test_pagination.py::PaginationTests::test_pagination_invalid</li><li>tests/test_pagination.py::PaginationTests::test_pagination_large_per_page</li><li>tests/test_pagination.py::PaginationTests::test_pagination_last</li><li>tests/test_pagination.py::PaginationTests::test_pagination_offset_and_after</li><li>tests/test_pagination.py::PaginationTests::test_pagination_page</li><li>tests/test_posts.py::PostTests::test_new_post</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>50</span>
+<div>
+<h3>user_all</h3>
+<code><del>@authenticate(token_auth)</del></code>
+<p><b>Missed.</b> 1 test runs through this check. Without it, it still passes.</p>
+<details><summary>The deletion</summary><pre>@@ -47,7 +47,6 @@
+ 
+ 
+ @posts.route(&#x27;/users/&lt;int:id&gt;/posts&#x27;, methods=[&#x27;GET&#x27;])
+<span class="minus">-@authenticate(token_auth)</span>
+ @paginated_response(posts_schema, order_by=Post.timestamp,
+                     order_direction=&#x27;desc&#x27;,
+                     pagination_schema=DateTimePaginationSchema)</pre></details>
+<details><summary>The test that runs through it</summary><ul><li>tests/test_posts.py::PostTests::test_new_post</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>62</span>
+<div>
+<h3>put</h3>
+<code><del>@authenticate(token_auth)</del></code>
+<p><b>Missed.</b> 2 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -59,7 +59,6 @@
+ 
+ 
+ @posts.route(&#x27;/posts/&lt;int:id&gt;&#x27;, methods=[&#x27;PUT&#x27;])
+<span class="minus">-@authenticate(token_auth)</span>
+ @body(update_post_schema)
+ @response(post_schema)
+ @other_responses({403: &#x27;Not allowed to edit this post&#x27;,</pre></details>
+<details><summary>The 2 tests that run through it</summary><ul><li>tests/test_posts.py::PostTests::test_edit_post</li><li>tests/test_posts.py::PostTests::test_permissions</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>70</span>
+<div>
+<h3>put</h3>
+<code>if post.author != token_auth.current_user()</code>
+<p><b>Caught</b> by tests/test_posts.py::PostTests::test_permissions</p>
+<details><summary>The deletion</summary><pre>@@ -67,8 +67,6 @@
+ def put(data, id):
+     &quot;&quot;&quot;Edit a post&quot;&quot;&quot;
+     post = db.session.get(Post, id) or abort(404)
+<span class="minus">-    if post.author != token_auth.current_user():</span>
+<span class="minus">-        abort(403)</span>
+     post.update(data)
+     db.session.commit()
+     return post</pre></details>
+<details><summary>The 2 tests that run through it</summary><ul><li>tests/test_posts.py::PostTests::test_edit_post</li><li>tests/test_posts.py::PostTests::test_permissions</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>78</span>
+<div>
+<h3>delete</h3>
+<code><del>@authenticate(token_auth)</del></code>
+<p><b>Missed.</b> 2 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -75,7 +75,6 @@
+ 
+ 
+ @posts.route(&#x27;/posts/&lt;int:id&gt;&#x27;, methods=[&#x27;DELETE&#x27;])
+<span class="minus">-@authenticate(token_auth)</span>
+ @other_responses({403: &#x27;Not allowed to delete the post&#x27;})
+ def delete(id):
+     &quot;&quot;&quot;Delete a post&quot;&quot;&quot;</pre></details>
+<details><summary>The 2 tests that run through it</summary><ul><li>tests/test_posts.py::PostTests::test_delete_post</li><li>tests/test_posts.py::PostTests::test_permissions</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>83</span>
+<div>
+<h3>delete</h3>
+<code>if post.author != token_auth.current_user()</code>
+<p><b>Caught</b> by tests/test_posts.py::PostTests::test_permissions</p>
+<details><summary>The deletion</summary><pre>@@ -80,8 +80,6 @@
+ def delete(id):
+     &quot;&quot;&quot;Delete a post&quot;&quot;&quot;
+     post = db.session.get(Post, id) or abort(404)
+<span class="minus">-    if post.author != token_auth.current_user():</span>
+<span class="minus">-        abort(403)</span>
+     db.session.delete(post)
+     db.session.commit()
+     return &#x27;&#x27;, 204</pre></details>
+<details><summary>The 2 tests that run through it</summary><ul><li>tests/test_posts.py::PostTests::test_delete_post</li><li>tests/test_posts.py::PostTests::test_permissions</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>91</span>
+<div>
+<h3>feed</h3>
+<code>@authenticate(token_auth)</code>
+<p><b>Caught</b> by tests/test_posts.py::PostTests::test_post_feed</p>
+<details><summary>The deletion</summary><pre>@@ -88,7 +88,6 @@
+ 
+ 
+ @posts.route(&#x27;/feed&#x27;, methods=[&#x27;GET&#x27;])
+<span class="minus">-@authenticate(token_auth)</span>
+ @paginated_response(posts_schema, order_by=Post.timestamp,
+                     order_direction=&#x27;desc&#x27;,
+                     pagination_schema=DateTimePaginationSchema)</pre></details>
+<details><summary>The test that runs through it</summary><ul><li>tests/test_posts.py::PostTests::test_post_feed</li></ul></details>
+</div>
+</article>
+</section>
+<section>
+<h2>api/tokens.py</h2>
+<article class="caught">
+<span>39</span>
+<div>
+<h3>new</h3>
+<code>@authenticate(basic_auth)</code>
+<p><b>Caught</b> by tests/test_auth.py::AuthTests::test_bad_login</p>
+<details><summary>The deletion</summary><pre>@@ -36,7 +36,6 @@
+ 
+ 
+ @tokens.route(&#x27;/tokens&#x27;, methods=[&#x27;POST&#x27;])
+<span class="minus">-@authenticate(basic_auth)</span>
+ @response(token_schema)
+ @other_responses({401: &#x27;Invalid username or password&#x27;})
+ def new():</pre></details>
+<details><summary>The 12 tests that run through it</summary><ul><li>tests/test_auth.py::AuthTests::test_bad_login</li><li>tests/test_auth.py::AuthTests::test_get_token</li><li>tests/test_auth.py::AuthTests::test_get_token_in_body_only</li><li>tests/test_auth.py::AuthTests::test_get_token_in_cookie_only</li><li>tests/test_auth.py::AuthTests::test_no_login</li><li>tests/test_auth.py::AuthTests::test_refresh_revoke_all</li><li>tests/test_auth.py::AuthTests::test_refresh_token</li><li>tests/test_auth.py::AuthTests::test_refresh_token_failure</li><li>tests/test_auth.py::AuthTests::test_reset_password</li><li>tests/test_auth.py::AuthTests::test_revoke</li><li>tests/test_auth.py::AuthTests::test_token_expired</li><li>tests/test_users.py::UserTests::test_edit_password</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>72</span>
+<div>
+<h3>refresh</h3>
+<code><del>if not access_token_jwt or not refresh_token</del></code>
+<p><b>Missed.</b> 3 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -69,8 +69,6 @@
+     access_token_jwt = args[&#x27;access_token&#x27;]
+     refresh_token = args.get(&#x27;refresh_token&#x27;, request.cookies.get(
+         &#x27;refresh_token&#x27;))
+<span class="minus">-    if not access_token_jwt or not refresh_token:</span>
+<span class="minus">-        abort(401)</span>
+     token = User.verify_refresh_token(refresh_token, access_token_jwt)
+     if not token:
+         abort(401)</pre></details>
+<details><summary>The 3 tests that run through it</summary><ul><li>tests/test_auth.py::AuthTests::test_refresh_revoke_all</li><li>tests/test_auth.py::AuthTests::test_refresh_token</li><li>tests/test_auth.py::AuthTests::test_refresh_token_failure</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>75</span>
+<div>
+<h3>refresh</h3>
+<code>if not token</code>
+<p><b>Caught</b> by tests/test_auth.py::AuthTests::test_refresh_revoke_all</p>
+<details><summary>The deletion</summary><pre>@@ -72,8 +72,6 @@
+     if not access_token_jwt or not refresh_token:
+         abort(401)
+     token = User.verify_refresh_token(refresh_token, access_token_jwt)
+<span class="minus">-    if not token:</span>
+<span class="minus">-        abort(401)</span>
+     token.expire()
+     new_token = token.user.generate_auth_token()
+     db.session.add_all([token, new_token])</pre></details>
+<details><summary>The 3 tests that run through it</summary><ul><li>tests/test_auth.py::AuthTests::test_refresh_revoke_all</li><li>tests/test_auth.py::AuthTests::test_refresh_token</li><li>tests/test_auth.py::AuthTests::test_refresh_token_failure</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>85</span>
+<div>
+<h3>revoke</h3>
+<code><del>@authenticate(token_auth)</del></code>
+<p><b>Missed.</b> 1 test runs through this check. Without it, it still passes.</p>
+<details><summary>The deletion</summary><pre>@@ -82,7 +82,6 @@
+ 
+ 
+ @tokens.route(&#x27;/tokens&#x27;, methods=[&#x27;DELETE&#x27;])
+<span class="minus">-@authenticate(token_auth)</span>
+ @response(EmptySchema, status_code=204, description=&#x27;Token revoked&#x27;)
+ @other_responses({401: &#x27;Invalid access token&#x27;})
+ def revoke():</pre></details>
+<details><summary>The test that runs through it</summary><ul><li>tests/test_auth.py::AuthTests::test_revoke</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>92</span>
+<div>
+<h3>revoke</h3>
+<code><del>if not token</del></code>
+<p><b>Missed.</b> 1 test runs through this check. Without it, it still passes.</p>
+<details><summary>The deletion</summary><pre>@@ -89,8 +89,6 @@
+     &quot;&quot;&quot;Revoke an access token&quot;&quot;&quot;
+     access_token_jwt = request.headers[&#x27;Authorization&#x27;].split()[1]
+     token = Token.from_jwt(access_token_jwt)
+<span class="minus">-    if not token:  # pragma: no cover</span>
+<span class="minus">-        abort(401)</span>
+     token.expire()
+     db.session.commit()
+     return {}</pre></details>
+<details><summary>The test that runs through it</summary><ul><li>tests/test_auth.py::AuthTests::test_revoke</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>167</span>
+<div>
+<h3>oauth2_new</h3>
+<code>if args[&#x27;state&#x27;] != session.get(&#x27;oauth2_state&#x27;)</code>
+<p><b>Caught</b> by tests/test_auth.py::AuthTests::test_oauth</p>
+<details><summary>The deletion</summary><pre>@@ -164,8 +164,6 @@
+     provider_data = current_app.config[&#x27;OAUTH2_PROVIDERS&#x27;].get(provider)
+     if provider_data is None:
+         abort(404)
+<span class="minus">-    if args[&#x27;state&#x27;] != session.get(&#x27;oauth2_state&#x27;):</span>
+<span class="minus">-        abort(401)</span>
+     response = requests.post(provider_data[&#x27;access_token_url&#x27;], data={
+         &#x27;client_id&#x27;: provider_data[&#x27;client_id&#x27;],
+         &#x27;client_secret&#x27;: provider_data[&#x27;client_secret&#x27;],</pre></details>
+<details><summary>The test that runs through it</summary><ul><li>tests/test_auth.py::AuthTests::test_oauth</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>177</span>
+<div>
+<h3>oauth2_new</h3>
+<code>if response.status_code != 200</code>
+<p><b>Caught</b> by tests/test_auth.py::AuthTests::test_oauth</p>
+<details><summary>The deletion</summary><pre>@@ -174,8 +174,6 @@
+         &#x27;redirect_uri&#x27;: current_app.config[&#x27;OAUTH2_REDIRECT_URI&#x27;].format(
+             provider=provider),
+     }, headers={&#x27;Accept&#x27;: &#x27;application/json&#x27;})
+<span class="minus">-    if response.status_code != 200:</span>
+<span class="minus">-        abort(401)</span>
+     oauth2_token = response.json().get(&#x27;access_token&#x27;)
+     if not oauth2_token:
+         abort(401)</pre></details>
+<details><summary>The test that runs through it</summary><ul><li>tests/test_auth.py::AuthTests::test_oauth</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>180</span>
+<div>
+<h3>oauth2_new</h3>
+<code>if not oauth2_token</code>
+<p><b>Caught</b> by tests/test_auth.py::AuthTests::test_oauth</p>
+<details><summary>The deletion</summary><pre>@@ -177,8 +177,6 @@
+     if response.status_code != 200:
+         abort(401)
+     oauth2_token = response.json().get(&#x27;access_token&#x27;)
+<span class="minus">-    if not oauth2_token:</span>
+<span class="minus">-        abort(401)</span>
+     response = requests.get(provider_data[&#x27;get_user&#x27;][&#x27;url&#x27;], headers={
+         &#x27;Authorization&#x27;: &#x27;Bearer &#x27; + oauth2_token,
+         &#x27;Accept&#x27;: &#x27;application/json&#x27;,</pre></details>
+<details><summary>The test that runs through it</summary><ul><li>tests/test_auth.py::AuthTests::test_oauth</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>186</span>
+<div>
+<h3>oauth2_new</h3>
+<code>if response.status_code != 200</code>
+<p><b>Caught</b> by tests/test_auth.py::AuthTests::test_oauth</p>
+<details><summary>The deletion</summary><pre>@@ -183,8 +183,6 @@
+         &#x27;Authorization&#x27;: &#x27;Bearer &#x27; + oauth2_token,
+         &#x27;Accept&#x27;: &#x27;application/json&#x27;,
+     })
+<span class="minus">-    if response.status_code != 200:</span>
+<span class="minus">-        abort(401)</span>
+     email = provider_data[&#x27;get_user&#x27;][&#x27;email&#x27;](response.json())
+     user = db.session.scalar(User.select().where(User.email == email))
+     if user is None:</pre></details>
+<details><summary>The test that runs through it</summary><ul><li>tests/test_auth.py::AuthTests::test_oauth</li></ul></details>
+</div>
+</article>
+</section>
+<section>
+<h2>api/users.py</h2>
+<article class="caught">
+<span>29</span>
+<div>
+<h3>all</h3>
+<code>@authenticate(token_auth)</code>
+<p><b>Caught</b> by tests/test_auth.py::AuthTests::test_get_token</p>
+<details><summary>The deletion</summary><pre>@@ -26,7 +26,6 @@
+ 
+ 
+ @users.route(&#x27;/users&#x27;, methods=[&#x27;GET&#x27;])
+<span class="minus">-@authenticate(token_auth)</span>
+ @paginated_response(users_schema)
+ def all():
+     &quot;&quot;&quot;Retrieve all users&quot;&quot;&quot;</pre></details>
+<details><summary>The 8 tests that run through it</summary><ul><li>tests/test_auth.py::AuthTests::test_get_token</li><li>tests/test_auth.py::AuthTests::test_no_auth</li><li>tests/test_auth.py::AuthTests::test_refresh_revoke_all</li><li>tests/test_auth.py::AuthTests::test_refresh_token</li><li>tests/test_auth.py::AuthTests::test_revoke</li><li>tests/test_auth.py::AuthTests::test_token_expired</li><li>tests/test_user_model.py::UserModelTests::test_get_users</li><li>tests/test_users.py::UserTests::test_get_users</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>37</span>
+<div>
+<h3>get</h3>
+<code><del>@authenticate(token_auth)</del></code>
+<p><b>Missed.</b> 2 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -34,7 +34,6 @@
+ 
+ 
+ @users.route(&#x27;/users/&lt;int:id&gt;&#x27;, methods=[&#x27;GET&#x27;])
+<span class="minus">-@authenticate(token_auth)</span>
+ @response(user_schema)
+ @other_responses({404: &#x27;User not found&#x27;})
+ def get(id):</pre></details>
+<details><summary>The 2 tests that run through it</summary><ul><li>tests/test_users.py::UserTests::test_create_user</li><li>tests/test_users.py::UserTests::test_get_user</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>46</span>
+<div>
+<h3>get_by_username</h3>
+<code><del>@authenticate(token_auth)</del></code>
+<p><b>Missed.</b> 1 test runs through this check. Without it, it still passes.</p>
+<details><summary>The deletion</summary><pre>@@ -43,7 +43,6 @@
+ 
+ 
+ @users.route(&#x27;/users/&lt;username&gt;&#x27;, methods=[&#x27;GET&#x27;])
+<span class="minus">-@authenticate(token_auth)</span>
+ @response(user_schema)
+ @other_responses({404: &#x27;User not found&#x27;})
+ def get_by_username(username):</pre></details>
+<details><summary>The test that runs through it</summary><ul><li>tests/test_users.py::UserTests::test_get_user</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>56</span>
+<div>
+<h3>me</h3>
+<code>@authenticate(token_auth)</code>
+<p><b>Caught</b> by tests/test_auth.py::AuthTests::test_oauth</p>
+<details><summary>The deletion</summary><pre>@@ -53,7 +53,6 @@
+ 
+ 
+ @users.route(&#x27;/me&#x27;, methods=[&#x27;GET&#x27;])
+<span class="minus">-@authenticate(token_auth)</span>
+ @response(user_schema)
+ def me():
+     &quot;&quot;&quot;Retrieve the authenticated user&quot;&quot;&quot;</pre></details>
+<details><summary>The 3 tests that run through it</summary><ul><li>tests/test_auth.py::AuthTests::test_oauth</li><li>tests/test_users.py::UserTests::test_edit_user_no_changes</li><li>tests/test_users.py::UserTests::test_get_me</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>64</span>
+<div>
+<h3>put</h3>
+<code>@authenticate(token_auth)</code>
+<p><b>Caught</b> by tests/test_users.py::UserTests::test_edit_me</p>
+<details><summary>The deletion</summary><pre>@@ -61,7 +61,6 @@
+ 
+ 
+ @users.route(&#x27;/me&#x27;, methods=[&#x27;PUT&#x27;])
+<span class="minus">-@authenticate(token_auth)</span>
+ @body(update_user_schema)
+ @response(user_schema)
+ def put(data):</pre></details>
+<details><summary>The 3 tests that run through it</summary><ul><li>tests/test_users.py::UserTests::test_edit_me</li><li>tests/test_users.py::UserTests::test_edit_password</li><li>tests/test_users.py::UserTests::test_edit_user_no_changes</li></ul></details>
+</div>
+</article>
+<article class="caught">
+<span>79</span>
+<div>
+<h3>my_following</h3>
+<code>@authenticate(token_auth)</code>
+<p><b>Caught</b> by tests/test_users.py::UserTests::test_follow_unfollow</p>
+<details><summary>The deletion</summary><pre>@@ -76,7 +76,6 @@
+ 
+ 
+ @users.route(&#x27;/me/following&#x27;, methods=[&#x27;GET&#x27;])
+<span class="minus">-@authenticate(token_auth)</span>
+ @paginated_response(users_schema, order_by=User.username)
+ def my_following():
+     &quot;&quot;&quot;Retrieve the users the logged in user is following&quot;&quot;&quot;</pre></details>
+<details><summary>The test that runs through it</summary><ul><li>tests/test_users.py::UserTests::test_follow_unfollow</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>88</span>
+<div>
+<h3>my_followers</h3>
+<code><del>@authenticate(token_auth)</del></code>
+<p><b>Missed.</b> 1 test runs through this check. Without it, it still passes.</p>
+<details><summary>The deletion</summary><pre>@@ -85,7 +85,6 @@
+ 
+ 
+ @users.route(&#x27;/me/followers&#x27;, methods=[&#x27;GET&#x27;])
+<span class="minus">-@authenticate(token_auth)</span>
+ @paginated_response(users_schema, order_by=User.username)
+ def my_followers():
+     &quot;&quot;&quot;Retrieve the followers of the logged in user&quot;&quot;&quot;</pre></details>
+<details><summary>The test that runs through it</summary><ul><li>tests/test_users.py::UserTests::test_follow_unfollow</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>97</span>
+<div>
+<h3>is_followed</h3>
+<code><del>@authenticate(token_auth)</del></code>
+<p><b>Missed.</b> 1 test runs through this check. Without it, it still passes.</p>
+<details><summary>The deletion</summary><pre>@@ -94,7 +94,6 @@
+ 
+ 
+ @users.route(&#x27;/me/following/&lt;int:id&gt;&#x27;, methods=[&#x27;GET&#x27;])
+<span class="minus">-@authenticate(token_auth)</span>
+ @response(EmptySchema, status_code=204,
+           description=&#x27;User is followed.&#x27;)
+ @other_responses({404: &#x27;User is not followed&#x27;})</pre></details>
+<details><summary>The test that runs through it</summary><ul><li>tests/test_users.py::UserTests::test_follow_unfollow</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>111</span>
+<div>
+<h3>follow</h3>
+<code><del>@authenticate(token_auth)</del></code>
+<p><b>Missed.</b> 1 test runs through this check. Without it, it still passes.</p>
+<details><summary>The deletion</summary><pre>@@ -108,7 +108,6 @@
+ 
+ 
+ @users.route(&#x27;/me/following/&lt;int:id&gt;&#x27;, methods=[&#x27;POST&#x27;])
+<span class="minus">-@authenticate(token_auth)</span>
+ @response(EmptySchema, status_code=204,
+           description=&#x27;User followed successfully.&#x27;)
+ @other_responses({404: &#x27;User not found&#x27;, 409: &#x27;User already followed.&#x27;})</pre></details>
+<details><summary>The test that runs through it</summary><ul><li>tests/test_users.py::UserTests::test_follow_unfollow</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>127</span>
+<div>
+<h3>unfollow</h3>
+<code><del>@authenticate(token_auth)</del></code>
+<p><b>Missed.</b> 1 test runs through this check. Without it, it still passes.</p>
+<details><summary>The deletion</summary><pre>@@ -124,7 +124,6 @@
+ 
+ 
+ @users.route(&#x27;/me/following/&lt;int:id&gt;&#x27;, methods=[&#x27;DELETE&#x27;])
+<span class="minus">-@authenticate(token_auth)</span>
+ @response(EmptySchema, status_code=204,
+           description=&#x27;User unfollowed successfully.&#x27;)
+ @other_responses({404: &#x27;User not found&#x27;, 409: &#x27;User is not followed.&#x27;})</pre></details>
+<details><summary>The test that runs through it</summary><ul><li>tests/test_users.py::UserTests::test_follow_unfollow</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>143</span>
+<div>
+<h3>following</h3>
+<code><del>@authenticate(token_auth)</del></code>
+<p><b>Missed.</b> 2 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -140,7 +140,6 @@
+ 
+ 
+ @users.route(&#x27;/users/&lt;int:id&gt;/following&#x27;, methods=[&#x27;GET&#x27;])
+<span class="minus">-@authenticate(token_auth)</span>
+ @paginated_response(users_schema, order_by=User.username)
+ @other_responses({404: &#x27;User not found&#x27;})
+ def following(id):</pre></details>
+<details><summary>The 2 tests that run through it</summary><ul><li>tests/test_pagination.py::PaginationTests::test_pagination_offset_and_after</li><li>tests/test_users.py::UserTests::test_follow_unfollow</li></ul></details>
+</div>
+</article>
+<article class="gap">
+<span>153</span>
+<div>
+<h3>followers</h3>
+<code><del>@authenticate(token_auth)</del></code>
+<p><b>Missed.</b> 2 tests run through this check. Without it, they all still pass.</p>
+<details><summary>The deletion</summary><pre>@@ -150,7 +150,6 @@
+ 
+ 
+ @users.route(&#x27;/users/&lt;int:id&gt;/followers&#x27;, methods=[&#x27;GET&#x27;])
+<span class="minus">-@authenticate(token_auth)</span>
+ @paginated_response(users_schema, order_by=User.username)
+ @other_responses({404: &#x27;User not found&#x27;})
+ def followers(id):</pre></details>
+<details><summary>The 2 tests that run through it</summary><ul><li>tests/test_pagination.py::PaginationTests::test_pagination_after_asc</li><li>tests/test_users.py::UserTests::test_follow_unfollow</li></ul></details>
+</div>
+</article>
+</section>
+
+<footer>unguarded 0.1.0, 25 December 2026</footer>
+</main>
+</html>
