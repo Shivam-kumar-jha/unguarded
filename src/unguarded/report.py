@@ -21,6 +21,10 @@ MEANING = {
 }
 
 
+def count(number: int, thing: str) -> str:
+    return f"{number} {thing}" + ("" if number == 1 else "s")
+
+
 def explain(verdict: Verdict) -> str:
     if verdict.status == MISSED:
         if len(verdict.tests) == 1:
@@ -39,13 +43,14 @@ def place(check: Check) -> str:
 
 def describe(verdict: Verdict) -> str:
     check = verdict.check
-    return f"  {verdict.status:9}  {place(check)}  {check.function}\n             {check.code}\n             {explain(verdict)}"
+    lines = (f"{place(check)}  {check.function}", check.code, explain(verdict))
+    return f"  {verdict.status:9}  " + ("\n" + " " * 13).join(lines)
 
 
 def summary(report: Report) -> str:
     counts = Counter(v.status for v in report.verdicts)
     parts = [f"{counts[s]} {s}" for s in (CAUGHT, MISSED, NEVER_RUN, UNCLEAR) if counts[s]]
-    return f"{len(report.verdicts)} access checks: {', '.join(parts)}."
+    return f"{count(len(report.verdicts), 'access check')}: {', '.join(parts)}."
 
 
 # --- Gaps that are already known ---------------------------------------------

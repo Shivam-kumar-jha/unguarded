@@ -6,6 +6,7 @@ import sys
 import textwrap
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -34,12 +35,15 @@ class Folder:
         done = subprocess.run(command, cwd=self.root, capture_output=True, text=True, encoding="utf-8")
         return Finished(done.returncode, done.stdout, done.stderr)
 
+    def results(self, name: str) -> list[dict[str, Any]]:
+        """The checks in a file written by `unguarded test --json`."""
+        return json.loads((self.root / name).read_text(encoding="utf-8"))["checks"]
+
     def statuses(self, *words: str) -> dict[str, str]:
         """Run `unguarded test` and give back the status of each check, by its short id."""
         done = self.unguarded("test", "--json", "result.json", *words)
         assert done.code in (0, 1), done.err + done.out
-        checks = json.loads((self.root / "result.json").read_text())["checks"]
-        return {check["id"].split("::", 1)[1]: check["status"] for check in checks}
+        return {check["id"].split("::", 1)[1]: check["status"] for check in self.results("result.json")}
 
     def git(self, *words: str) -> str:
         me = ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "init.defaultBranch=main"]
@@ -49,3 +53,6 @@ class Folder:
 @pytest.fixture
 def folder(tmp_path: Path) -> Folder:
     return Folder(tmp_path.resolve())
+
+
+collect_ignore = ["projects"]  # these have tests of their own, which the tool runs

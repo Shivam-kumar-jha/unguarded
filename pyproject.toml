@@ -31,7 +31,10 @@ unguarded = "unguarded.cli:main"
 Repository = "https://github.com/Shivam-kumar-jha/unguarded"
 
 [dependency-groups]
-dev = ["fastapi", "flask", "django", "djangorestframework", "httpx", "hypothesis", "jsonschema", "mypy", "pytest-django", "ruff", "sqlalchemy"]
+dev = [
+    "django", "djangorestframework", "fastapi", "flask", "httpx", "sqlalchemy",  # the sample projects
+    "hypothesis", "mypy", "pytest-cov", "pytest-django", "pytest-xdist", "ruff",
+]
 
 [tool.hatch.version]
 path = "src/unguarded/__init__.py"
@@ -48,6 +51,13 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = [
+    "SIM102", # two short nested questions are often easier to read than one long one
+    "SIM905", # the word lists are easier to read and extend as text
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/projects/*" = ["RUF012"] # that is how Flask and Django REST want these lists
 
 [tool.mypy]
 strict = true

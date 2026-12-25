@@ -54,4 +54,4 @@ def is_guard_dependency(name: str, extra: frozenset[str] = frozenset()) -> bool:
     position can only be a check.
     """
     w = words(name)
-    return name in extra or bool(w & (GUARD_WORDS | {"user", "key", "secret"})) and not w & EXEMPT_WORDS
+    return name in extra or (bool(w & (GUARD_WORDS | {"user", "key", "secret"})) and not w & EXEMPT_WORDS)

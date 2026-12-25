@@ -135,9 +135,7 @@ class Project:
         self.place = plain.place
         watched = self.run("watch")
         steady = [t for t in plain.tests if t in plain.passed and t in watched.passed]
-        report = Report(
-            tests=len(plain.passed), failing=plain.failed, unsteady=sorted(plain.passed - watched.passed)
-        )
+        report = Report(tests=len(plain.passed), failing=plain.failed, unsteady=sorted(plain.passed - watched.passed))
         if not steady:
             raise CannotRun(watched.output)
         started(report)

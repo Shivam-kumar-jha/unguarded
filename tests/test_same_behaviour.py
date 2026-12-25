@@ -18,8 +18,8 @@ from unguarded.rewrite import Rewriter, Settings, Source
 
 # note() writes to a log, so an extra or missing evaluation is noticed too.
 questions = st.sampled_from(
-    ["user.id != item.owner", "user.id == item.owner", "user.admin", "not user.admin", "user.is_active"]
-    + ["user is None", "item is None", "not item", "item.public", "note(1)", "(who := user).id == 1"]
+    "user.id != item.owner | user.id == item.owner | user.admin | not user.admin | user.is_active | user is None"
+    " | item is None | not item | item.public | note(1) | (who := user).id == 1".split(" | ")
 )
 conditions = st.recursive(
     questions,
@@ -34,8 +34,8 @@ refusals = st.sampled_from(
 )
 ordinary = st.sampled_from(["note(2)", "return 'early'", "item = None", "pass"])
 queries = st.sampled_from(
-    ["rows.where(item.owner == user.id)", "rows.where(item.public == True, user.id == item.owner, note(3))"]
-    + ["rows.filter(pk=1, owner=user)", "rows.filter(owner=user.id)", "rows.get(note(4), owner=user)"]
+    "rows.where(item.owner == user.id) | rows.where(item.public == True, user.id == item.owner, note(3))"
+    " | rows.filter(pk=1, owner=user) | rows.filter(owner=user.id) | rows.get(note(4), owner=user)".split(" | ")
 )
 
 

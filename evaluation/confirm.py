@@ -43,5 +43,6 @@ for check in checks:
     status = verdicts[check.id].status
     same = noticed == (status == CAUGHT) if status in (CAUGHT, MISSED, NEVER_RUN) else None
     agree += bool(same)
-    print(f"{'agree   ' if same else 'DIFFERS '} tool: {status:10} by hand: {'a test fails' if noticed else 'all pass'}  {check.id}", flush=True)
+    by_hand = "a test fails" if noticed else "all pass"
+    print(f"{'agree  ' if same else 'DIFFERS'}  tool: {status:9}  by hand: {by_hand:12}  {check.id}", flush=True)
 print(f"\n{agree} of {len(checks)} agree ({time.monotonic() - started:.0f} s by hand)")

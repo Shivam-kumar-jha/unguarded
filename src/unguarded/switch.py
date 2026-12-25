@@ -103,7 +103,7 @@ def mixin(check: str, original: type) -> type:
     if not watching:
         return original
 
-    class Watched(original):  # type: ignore[misc, valid-type]
+    class Watched(original):  # type: ignore[misc]
         def dispatch(self, *args: Any, **kwargs: Any) -> Any:
             _arrive(check)
             return super().dispatch(*args, **kwargs)

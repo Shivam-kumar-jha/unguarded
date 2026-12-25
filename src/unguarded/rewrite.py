@@ -133,6 +133,7 @@ class Rewriter(ast.NodeTransformer):
         self.file = file
         self.settings = settings
         self.checks: list[Check] = []
+        self.places = {"<module>"}  # every function and class
         self.scope: list[str] = []
         self.callers = Callers(settings.callers)
         self.rule = False
@@ -143,12 +144,12 @@ class Rewriter(ast.NodeTransformer):
     def rewrite(self) -> ast.Module:
         tree = ast.parse(self.source.data)
         self._mark(tree)
-        tree = self.visit(tree)
+        self.visit(tree)
         if self.checks:
             position = 0
             for i, stmt in enumerate(tree.body):
                 docstring = i == 0 and isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant)
-                if docstring or isinstance(stmt, ast.ImportFrom) and stmt.module == "__future__":
+                if docstring or (isinstance(stmt, ast.ImportFrom) and stmt.module == "__future__"):
                     position = i + 1
             name = [ast.alias("unguarded.switch", RUNTIME)]
             tree.body.insert(position, ast.Import(name, lineno=1, col_offset=0))
@@ -198,12 +199,11 @@ class Rewriter(ast.NodeTransformer):
                         continue
                     is_elif = name == "orelse" and isinstance(parent, ast.If) and stmt.col_offset == parent.col_offset
                     alone = len(block) == 1
+                    otherwise = stmt.orelse or (block[i + 1 : i + 2] if _leaves(stmt.body) else [])
                     if strength := refusal(stmt.body, rule):
                         removable = not stmt.orelse and not is_elif
                         self.refusals[stmt] = _Refusal(True, strength, removable, alone)
-                    elif strength := refusal(stmt.orelse, rule):
-                        self.refusals[stmt] = _Refusal(False, strength, False, alone)
-                    elif not stmt.orelse and _leaves(stmt.body) and (strength := refusal(block[i + 1 : i + 2], rule)):
+                    elif strength := refusal(otherwise, rule):
                         self.refusals[stmt] = _Refusal(False, strength, False, alone)
 
     def visit_If(self, node: ast.If) -> ast.AST:
@@ -255,8 +255,12 @@ class Rewriter(ast.NodeTransformer):
 
     # --- Functions and classes -----------------------------------------------
 
+    def _enter(self, name: str) -> None:
+        self.scope.append(name)
+        self.places.add(".".join(self.scope))
+
     def visit_FunctionDef(self, node: FunctionNode) -> ast.AST:
-        self.scope.append(node.name)
+        self._enter(node.name)
         node.decorator_list = [self._decorator(d) for d in node.decorator_list]
         node.args = self.visit(node.args)
         before = self.callers, self.rule
@@ -271,7 +275,7 @@ class Rewriter(ast.NodeTransformer):
     visit_AsyncFunctionDef = visit_FunctionDef
 
     def visit_ClassDef(self, node: ast.ClassDef) -> ast.AST:
-        self.scope.append(node.name)
+        self._enter(node.name)
         node.decorator_list = [self._decorator(d) for d in node.decorator_list]
         for i, base in enumerate(node.bases):
             name = last_name(base)
@@ -290,7 +294,7 @@ class Rewriter(ast.NodeTransformer):
         if name == "permission_classes" and arguments:
             self._permissions(arguments[0])
             return node
-        guard = is_guard(name, self.settings.guards) or name == "requires" and _names_a_role(arguments)
+        guard = is_guard(name, self.settings.guards) or (name == "requires" and _names_a_role(arguments))
         if name == "method_decorator":  # @method_decorator(login_required, name="dispatch")
             wrapped = [n for a in arguments for n in ast.walk(a) if isinstance(n, ast.Name | ast.Attribute)]
             guard = any(is_guard(last_name(n), self.settings.guards) for n in wrapped)
@@ -298,7 +302,8 @@ class Rewriter(ast.NodeTransformer):
             edit = self.source.whole_lines(node)
             if check := self._add("decorator", node, f"@{self.source.text(node)}", edit):
                 return self._call("decorator", check, node)
-        return self.visit(node)
+        visited: ast.expr = self.visit(node)
+        return visited
 
     def visit_Return(self, node: ast.Return) -> ast.AST:
         if self.scope[-1:] == ["get_permissions"] and node.value:  # Django REST, chosen per request
@@ -328,7 +333,7 @@ class Rewriter(ast.NodeTransformer):
 
     def visit_Dict(self, node: ast.Dict) -> ast.AST:
         """Django REST: REST_FRAMEWORK = {"DEFAULT_PERMISSION_CLASSES": ["...IsAuthenticated"]}"""
-        for key, value in zip(node.keys, node.values):
+        for key, value in zip(node.keys, node.values, strict=True):
             if isinstance(key, ast.Constant) and key.value == "DEFAULT_PERMISSION_CLASSES":
                 self._permissions(value)
         return self.generic_visit(node)
@@ -402,7 +407,7 @@ class Rewriter(ast.NodeTransformer):
             sides = self.callers.is_caller(left), self.callers.is_caller(right)
             column = right if sides[0] else left
             return sides[0] != sides[1] and last_name(column) not in OWN_RECORD
-        if isinstance(arg, ast.BinOp) or isinstance(arg, ast.Call) and last_name(arg) in RELATION_TESTS:
+        if isinstance(arg, ast.BinOp) or (isinstance(arg, ast.Call) and last_name(arg) in RELATION_TESTS):
             return self.callers.about_caller(arg)
         return False
 
@@ -456,23 +461,33 @@ def is_application_file(name: str) -> bool:
     return not is_test and not SKIPPED_FOLDERS.intersection(folders)
 
 
+@dataclass
+class Inventory:
+    """The access checks of a whole application."""
+
+    checks: list[Check] = field(default_factory=list)
+    places: set[tuple[str, str]] = field(default_factory=set)  # every file and function
+    unreadable: dict[str, str] = field(default_factory=dict)  # file: why
+
+    def read(self, name: str, data: bytes, settings: Settings) -> None:
+        try:
+            rewriter = Rewriter(decode_source(data), name, settings)
+            rewriter.rewrite()
+        except (SyntaxError, UnicodeDecodeError) as problem:
+            self.unreadable[name] = str(problem)
+        else:
+            self.checks += rewriter.checks
+            self.places |= {(name, place) for place in rewriter.places}
+
+
 def checks_in(text: str, name: str, settings: Settings = Settings()) -> list[Check]:
     rewriter = Rewriter(text, name, settings)
     rewriter.rewrite()
     return rewriter.checks
 
 
-@dataclass
-class Inventory:
-    checks: list[Check] = field(default_factory=list)
-    unreadable: dict[str, str] = field(default_factory=dict)  # file: why
-
-
 def find_checks(paths: Sequence[Path], root: Path, settings: Settings = Settings()) -> Inventory:
     found = Inventory()
     for file, name in python_files(paths, root):
-        try:
-            found.checks += checks_in(decode_source(file.read_bytes()), name, settings)
-        except (SyntaxError, UnicodeDecodeError) as problem:
-            found.unreadable[name] = str(problem)
+        found.read(name, file.read_bytes(), settings)
     return found

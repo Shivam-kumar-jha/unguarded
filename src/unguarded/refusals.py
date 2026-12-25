@@ -64,8 +64,7 @@ def _classify(node: ast.expr | None, refusing: frozenset[str] = REFUSAL_WORDS) -
 def _code(node: ast.expr) -> int | None:
     """The HTTP status in 403, status.HTTP_403_FORBIDDEN or HTTPStatus.FORBIDDEN."""
     if isinstance(node, ast.Constant):
-        ok = isinstance(node.value, int) and 400 <= node.value < 600
-        return node.value if ok and not isinstance(node.value, bool) else None
+        return node.value if isinstance(node.value, int) and 400 <= node.value < 600 else None
     if isinstance(node, ast.Attribute | ast.Name):
         name = last_name(node)
         if number := re.search(r"(?:^|_)([45]\d\d)(?:_|$)", name):

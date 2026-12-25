@@ -41,8 +41,8 @@ class Callers:
         inner = Callers(self.names, self.in_person)
         args = function.args
         parameters = args.posonlyargs + args.args + args.kwonlyargs
-        defaults = dict(zip([a.arg for a in reversed(args.args)], reversed(args.defaults)))
-        defaults |= {a.arg: d for a, d in zip(args.kwonlyargs, args.kw_defaults) if d}
+        defaults = {a.arg: d for a, d in zip(args.args[::-1], args.defaults[::-1], strict=False)}
+        defaults |= {a.arg: d for a, d in zip(args.kwonlyargs, args.kw_defaults, strict=True) if d}
         for p in parameters:
             hints = [n for n in (p.annotation, defaults.get(p.arg)) if n]
             named = p.arg in PARAMETERS and not self.in_person
@@ -64,7 +64,7 @@ class Callers:
         """Is this unmistakably the caller? `current_user`, `g.user`, `self.request.tenant`"""
         if isinstance(node, ast.Attribute):
             holder = last_name(node.value)
-            if holder in CARRIERS and node.attr in PEOPLE or holder == "self" and node.attr == "user":
+            if (holder in CARRIERS and node.attr in PEOPLE) or (holder == "self" and node.attr == "user"):
                 return True
         return isinstance(node, ast.Name | ast.Attribute | ast.Call) and _is_current(last_name(node))
 
@@ -79,7 +79,7 @@ class Callers:
         if isinstance(node, ast.Attribute):
             return self.is_caller(node.value)
         if isinstance(node, ast.Subscript):
-            return self.is_caller(node.value) or last_name(node.value) == "session" and _is_person(node.slice)
+            return self.is_caller(node.value) or (last_name(node.value) == "session" and _is_person(node.slice))
         if isinstance(node, ast.Call):
             func = node.func
             if isinstance(func, ast.Attribute) and (self.is_caller(func.value) or self._session_get(node)):
@@ -122,15 +122,18 @@ class Callers:
     def _session_get(node: ast.Call) -> bool:
         func = node.func
         return (
-            isinstance(func, ast.Attribute) and func.attr == "get" and last_name(func.value) == "session"
-            and bool(node.args) and _is_person(node.args[0])
+            isinstance(func, ast.Attribute)
+            and func.attr == "get"
+            and last_name(func.value) == "session"
+            and bool(node.args)
+            and _is_person(node.args[0])
         )
 
 
 def _is_current(name: str) -> bool:
     """current_user, get_current_team, CurrentUser, get_jwt_identity"""
     w = words(name)
-    return "current" in w and bool(w & PEOPLE) or {"jwt", "identity"} <= w
+    return ("current" in w and bool(w & PEOPLE)) or {"jwt", "identity"} <= w
 
 
 def _is_person(key: ast.expr) -> bool:
