@@ -198,6 +198,60 @@ def test_options_the_project_already_uses(folder, options):
     assert folder.statuses("app.py") == {"page::check": "caught"}
 
 
+def test_tests_whose_names_change_from_run_to_run(folder):
+    folder.write("app.py", APP)
+    folder.write("test_app.py", """
+        import uuid
+        import app
+        import pytest
+
+        @pytest.mark.parametrize("name", [str(uuid.uuid4()), str(uuid.uuid4())])
+        def test_admins_only(name):
+            with pytest.raises(PermissionError):
+                app.page({"admin": False, "name": name})
+    """)  # fmt: skip
+    done = folder.unguarded("test", "app.py", "--all")
+    assert "Left out" not in done.out
+    assert "Caught by test_app.py::test_admins_only[" in done.out
+
+
+def test_parameters_from_a_set(folder):
+    """Python orders a set of texts differently in every process. One run must test what the other did."""
+    folder.write("app.py", APP)
+    folder.write("test_app.py", """
+        import app
+        import pytest
+
+        @pytest.mark.parametrize("role", {"admin", "guest", "nurse", "clerk", "owner", "buyer", "pilot"})
+        def test_page(role):
+            if role == "admin":
+                assert app.page({"admin": True}) == "secret"
+            elif role == "guest":
+                with pytest.raises(PermissionError):
+                    app.page({"admin": False})
+    """)  # fmt: skip
+    for _ in range(3):
+        assert folder.statuses("app.py") == {"page::check": "caught"}
+
+
+def test_one_test_picked_by_name(folder):
+    folder.write("app.py", APP)
+    folder.write("test_app.py", """
+        import app
+        import pytest
+
+        @pytest.mark.parametrize("admin", [False, True])
+        def test_page(admin):
+            if admin:
+                assert app.page({"admin": True}) == "secret"
+            else:
+                with pytest.raises(PermissionError):
+                    app.page({"admin": False})
+    """)  # fmt: skip
+    assert folder.statuses("app.py", "--", "test_app.py::test_page[True]") == {"page::check": "missed"}
+    assert folder.statuses("app.py", "--", "test_app.py::test_page[False]") == {"page::check": "caught"}
+
+
 def test_tests_in_a_folder_with_arguments_and_settings(folder):
     folder.write("pyproject.toml", """
         [tool.unguarded]

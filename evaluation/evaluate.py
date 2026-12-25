@@ -7,18 +7,21 @@ For every project in projects.toml: get the code, install it together with this 
 tool, and run `unguarded test`. Then, for each access check, delete it from the source file
 with `git apply`, run the project's whole test suite with plain pytest, and put the file back.
 The two answers have to agree. Needs git and uv; some projects need a database as well.
+
+An answer found by hand does not depend on the tool, only on what was deleted. So it is kept
+in the results, and used again when the same deletion comes up in a later run.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import random
 import shlex
 import subprocess
 import tempfile
-import time
 import tomllib
 from collections import Counter
 from pathlib import Path
@@ -74,33 +77,46 @@ def evaluate(name: str, project: dict[str, Any], work: Path) -> None:
         if limit := project.get("by_hand"):  # a sample, where a full run would take many hours
             chosen = random.Random(0).sample(checks, min(limit, len(checks)))
 
-        started = time.monotonic()
-        by_hand = {}
+        by_hand: dict[str, bool] = {}
+        deletions = {}
         for check in chosen:
-            patch.write_text(run([*tool, "patch", check["id"], *sources], folder, env).stdout, encoding="utf-8")
+            text = run([*tool, "patch", check["id"], *sources], folder, env).stdout
+            deletions[check["id"]] = hashlib.sha256(text.encode()).hexdigest()[:16]
+            if (earlier := known(name).get(deletions[check["id"]])) is not None:
+                by_hand[check["id"]] = earlier
+                continue
+            patch.write_text(text, encoding="utf-8")
             run(["git", "apply", patch], folder, env)
             assert run(["git", "diff", "--name-only"], folder, env).stdout, "the patch changed nothing"
             try:
                 by_hand[check["id"]] = run(pytest, folder, env, check=False).returncode != 0
             finally:
                 run(["git", "checkout", "-q", "--", check["file"]], folder, env)
-            agrees = by_hand[check["id"]] == (check["status"] == "caught")
-            print(f"  {'agrees ' if agrees else 'DIFFERS'} {check['status']:9} {check['id']}", flush=True)
+            print(f"  by hand: {'a test fails' if by_hand[check['id']] else 'all pass':12} {check['id']}", flush=True)
+        for check in chosen:
+            if check["status"] != "unclear" and by_hand[check["id"]] != (check["status"] == "caught"):
+                print(f"  DIFFERS: the tool says {check['status']} for {check['id']}", flush=True)
 
     result = {
         **{key: project[key] for key in ("framework", "repository", "commit")},
         "tool": found["tool"],
         "tests": found["tests"],
         "seconds": found["seconds"],
-        "seconds_by_hand": round(time.monotonic() - started),
         "checks": [
             {key: check[key] for key in ("id", "line", "code", "status")}
-            | {"tests": len(check["tests"]), "a_test_failed_by_hand": by_hand.get(check["id"])}
+            | {"tests": len(check["tests"]), "deletion": deletions.get(check["id"])}
+            | {"a_test_failed_by_hand": by_hand.get(check["id"])}
             for check in checks
         ],
     }
     path = HERE / "results" / f"{name}.json"
     path.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def known(name: str) -> dict[str, bool]:
+    path = HERE / "results" / f"{name}.json"
+    checks = json.loads(path.read_text(encoding="utf-8"))["checks"] if path.exists() else []
+    return {c["deletion"]: c["a_test_failed_by_hand"] for c in checks if c["a_test_failed_by_hand"] is not None}
 
 
 def table() -> str:

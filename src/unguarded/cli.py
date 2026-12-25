@@ -13,6 +13,7 @@ from typing import Any
 
 from . import __version__
 from .compare import compare
+from .page import to_html
 from .patch import diff
 from .report import GAPS, count, describe, place, save_known, split_known, summary, to_json, to_sarif
 from .rewrite import Inventory, Settings, find_checks
@@ -75,6 +76,8 @@ def _parser() -> argparse.ArgumentParser:
                       help="run N at once; only safe if every pytest process gets its own database")  # fmt: skip
     test.add_argument("--timeout", type=float, default=60, metavar="S", help="seconds allowed for starting up")
     test.add_argument("--all", action="store_true", help="also show the checks that were caught")
+    test.add_argument("--html", type=Path, metavar="FILE", help="write a page to read in the browser")
+    test.add_argument("--title", metavar="TEXT", help="the name at the top of that page (default: this folder's name)")
     test.add_argument("--json", type=Path, metavar="FILE", help="write the full result")
     test.add_argument("--sarif", type=Path, metavar="FILE", help="write the gaps for GitHub code scanning")
     test.add_argument("--known", type=Path, metavar="FILE", help="gaps listed here do not fail the run")
@@ -186,6 +189,9 @@ def _test(options: argparse.Namespace, project: Project) -> int:
     if options.known:
         better = f" {count(closed, 'known gap')} {'is' if closed == 1 else 'are'} closed." if closed else ""
         print(f"{len(gaps)} new since {options.known}.{better}")
+    if options.html:
+        page = to_html(report, project.root, options.title or project.root.name)
+        options.html.write_text(page, encoding="utf-8")
     if options.json:
         options.json.write_text(json.dumps(to_json(report), indent=2) + "\n", encoding="utf-8")
     if options.sarif:

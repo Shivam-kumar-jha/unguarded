@@ -20,6 +20,12 @@ def deleted(check: Check, root: Path) -> tuple[str, str]:
     return text, Source(text).edited(check.edits)
 
 
+def deleted_words(check: Check, root: Path) -> str:
+    """Just the part that goes, on one line."""
+    source = Source(deleted(check, root)[0])
+    return " ".join(" ".join(source.data[start:end].decode() for start, end, _ in check.edits).split())
+
+
 def diff(check: Check, root: Path) -> str:
     before, after = deleted(check, root)
     lines = difflib.unified_diff(

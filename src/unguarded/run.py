@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -29,6 +30,7 @@ class Result:
 
     exit: int = -1
     tests: dict[str, str] = field(default_factory=dict)
+    names: dict[str, str] = field(default_factory=dict)  # what pytest calls each test
     seconds: dict[str, float] = field(default_factory=dict)
     messages: dict[str, str] = field(default_factory=dict)
     place: dict[str, str] = field(default_factory=dict)
@@ -96,10 +98,14 @@ class Project:
                 arguments.append("--maxfail=1")
             started = time.monotonic()
             timed_out = False
+            # The same order in every run, also for tests that take their parameters from a set.
+            env = {"PYTHONHASHSEED": "0"} | os.environ
             with log.open("w") as output:
                 command = [sys.executable, "-m", "unguarded.worker", str(job), *arguments]
                 try:
-                    subprocess.run(command, cwd=self.root, stdout=output, stderr=subprocess.STDOUT, timeout=limit)
+                    subprocess.run(
+                        command, cwd=self.root, env=env, stdout=output, stderr=subprocess.STDOUT, timeout=limit
+                    )
                 except subprocess.TimeoutExpired:
                     timed_out = True
             answers = json.loads(answer.read_text()) if answer.exists() else {}
@@ -108,6 +114,8 @@ class Project:
 
     def _only_files_of(self, tests: Iterable[str]) -> list[str]:
         """The user's pytest options, but only the files that hold these tests. Collection is slow."""
+        if any("::" in word for word in self.arguments):
+            return list(self.arguments)  # a selection inside a file: keep it, or tests change places
         options: list[str] = []
         previous = ""
         for word in self.arguments:
@@ -135,14 +143,21 @@ class Project:
         self.place = plain.place
         watched = self.run("watch")
         steady = [t for t in plain.tests if t in plain.passed and t in watched.passed]
-        report = Report(tests=len(plain.passed), failing=plain.failed, unsteady=sorted(plain.passed - watched.passed))
+        report = Report(
+            tests=len(plain.passed),
+            failing=[plain.names.get(t, t) for t in plain.failed],
+            unsteady=[plain.names.get(t, t) for t in sorted(plain.passed - watched.passed)],
+        )
         if not steady:
             raise CannotRun(watched.output)
         started(report)
 
         def judge(check: Check) -> Verdict:
             arrivals = set(steady if check.id in watched.unwatchable else watched.reached.get(check.id, ()))
-            return self._judge(check, [t for t in steady if t in arrivals], watched.seconds)
+            verdict = self._judge(check, [t for t in steady if t in arrivals], watched.seconds)
+            verdict.tests = [watched.names.get(t, t) for t in verdict.tests]
+            verdict.caught_by = watched.names.get(verdict.caught_by, verdict.caught_by)
+            return verdict
 
         with ThreadPoolExecutor(max_workers=jobs) as pool:
             for done in as_completed([pool.submit(judge, c) for c in checks]):

@@ -1,0 +1,280 @@
+{
+ "framework": "Flask",
+ "repository": "https://github.com/miguelgrinberg/microblog-api",
+ "commit": "e250d7115b47010ff0e7051d5868485fff4e32fb",
+ "tool": "unguarded 0.1.0",
+ "tests": 44,
+ "seconds": 71.2,
+ "checks": [
+  {
+   "id": "api/posts.py::new::decorator",
+   "line": 18,
+   "code": "@authenticate(token_auth)",
+   "status": "caught",
+   "tests": 3,
+   "a_test_failed_by_hand": true,
+   "deletion": "72b01e3a1393618b"
+  },
+  {
+   "id": "api/posts.py::get::decorator",
+   "line": 31,
+   "code": "@authenticate(token_auth)",
+   "status": "missed",
+   "tests": 4,
+   "a_test_failed_by_hand": false,
+   "deletion": "67469698a69fe065"
+  },
+  {
+   "id": "api/posts.py::all::decorator",
+   "line": 40,
+   "code": "@authenticate(token_auth)",
+   "status": "missed",
+   "tests": 9,
+   "a_test_failed_by_hand": false,
+   "deletion": "d7bc959434e56c2d"
+  },
+  {
+   "id": "api/posts.py::user_all::decorator",
+   "line": 50,
+   "code": "@authenticate(token_auth)",
+   "status": "missed",
+   "tests": 1,
+   "a_test_failed_by_hand": false,
+   "deletion": "7e71b520ef91ba78"
+  },
+  {
+   "id": "api/posts.py::put::decorator",
+   "line": 62,
+   "code": "@authenticate(token_auth)",
+   "status": "missed",
+   "tests": 2,
+   "a_test_failed_by_hand": false,
+   "deletion": "4a83b81ac8d0e101"
+  },
+  {
+   "id": "api/posts.py::put::check",
+   "line": 70,
+   "code": "if post.author != token_auth.current_user()",
+   "status": "caught",
+   "tests": 2,
+   "a_test_failed_by_hand": true,
+   "deletion": "9fea4937064800ed"
+  },
+  {
+   "id": "api/posts.py::delete::decorator",
+   "line": 78,
+   "code": "@authenticate(token_auth)",
+   "status": "missed",
+   "tests": 2,
+   "a_test_failed_by_hand": false,
+   "deletion": "2d09ebc13bdf2b3f"
+  },
+  {
+   "id": "api/posts.py::delete::check",
+   "line": 83,
+   "code": "if post.author != token_auth.current_user()",
+   "status": "caught",
+   "tests": 2,
+   "a_test_failed_by_hand": true,
+   "deletion": "25e212385773ef5d"
+  },
+  {
+   "id": "api/posts.py::feed::decorator",
+   "line": 91,
+   "code": "@authenticate(token_auth)",
+   "status": "caught",
+   "tests": 1,
+   "a_test_failed_by_hand": true,
+   "deletion": "f91d178e171da5b7"
+  },
+  {
+   "id": "api/tokens.py::new::decorator",
+   "line": 39,
+   "code": "@authenticate(basic_auth)",
+   "status": "caught",
+   "tests": 12,
+   "a_test_failed_by_hand": true,
+   "deletion": "47afa82e904c7e3d"
+  },
+  {
+   "id": "api/tokens.py::refresh::check",
+   "line": 72,
+   "code": "if not access_token_jwt or not refresh_token",
+   "status": "missed",
+   "tests": 3,
+   "a_test_failed_by_hand": false,
+   "deletion": "c6c6ea2befe37b17"
+  },
+  {
+   "id": "api/tokens.py::refresh::check#2",
+   "line": 75,
+   "code": "if not token",
+   "status": "caught",
+   "tests": 3,
+   "a_test_failed_by_hand": true,
+   "deletion": "803260ab1241d3f2"
+  },
+  {
+   "id": "api/tokens.py::revoke::decorator",
+   "line": 85,
+   "code": "@authenticate(token_auth)",
+   "status": "missed",
+   "tests": 1,
+   "a_test_failed_by_hand": false,
+   "deletion": "1e5890f49b2bed14"
+  },
+  {
+   "id": "api/tokens.py::revoke::check",
+   "line": 92,
+   "code": "if not token",
+   "status": "missed",
+   "tests": 1,
+   "a_test_failed_by_hand": false,
+   "deletion": "a9dce95240048953"
+  },
+  {
+   "id": "api/tokens.py::oauth2_new::check",
+   "line": 167,
+   "code": "if args['state'] != session.get('oauth2_state')",
+   "status": "caught",
+   "tests": 1,
+   "a_test_failed_by_hand": true,
+   "deletion": "d97b7bca0d3f1742"
+  },
+  {
+   "id": "api/tokens.py::oauth2_new::check#2",
+   "line": 177,
+   "code": "if response.status_code != 200",
+   "status": "caught",
+   "tests": 1,
+   "a_test_failed_by_hand": true,
+   "deletion": "7e8432e80d009472"
+  },
+  {
+   "id": "api/tokens.py::oauth2_new::check#3",
+   "line": 180,
+   "code": "if not oauth2_token",
+   "status": "caught",
+   "tests": 1,
+   "a_test_failed_by_hand": true,
+   "deletion": "2714b8ae0abf2a88"
+  },
+  {
+   "id": "api/tokens.py::oauth2_new::check#4",
+   "line": 186,
+   "code": "if response.status_code != 200",
+   "status": "caught",
+   "tests": 1,
+   "a_test_failed_by_hand": true,
+   "deletion": "898d1000e993c52b"
+  },
+  {
+   "id": "api/users.py::all::decorator",
+   "line": 29,
+   "code": "@authenticate(token_auth)",
+   "status": "caught",
+   "tests": 8,
+   "a_test_failed_by_hand": true,
+   "deletion": "613d9085336a1543"
+  },
+  {
+   "id": "api/users.py::get::decorator",
+   "line": 37,
+   "code": "@authenticate(token_auth)",
+   "status": "missed",
+   "tests": 2,
+   "a_test_failed_by_hand": false,
+   "deletion": "1b3cf07cf6f5b001"
+  },
+  {
+   "id": "api/users.py::get_by_username::decorator",
+   "line": 46,
+   "code": "@authenticate(token_auth)",
+   "status": "missed",
+   "tests": 1,
+   "a_test_failed_by_hand": false,
+   "deletion": "1082f798031cacf3"
+  },
+  {
+   "id": "api/users.py::me::decorator",
+   "line": 56,
+   "code": "@authenticate(token_auth)",
+   "status": "caught",
+   "tests": 3,
+   "a_test_failed_by_hand": true,
+   "deletion": "fbb25a82104d15ed"
+  },
+  {
+   "id": "api/users.py::put::decorator",
+   "line": 64,
+   "code": "@authenticate(token_auth)",
+   "status": "caught",
+   "tests": 3,
+   "a_test_failed_by_hand": true,
+   "deletion": "2aade0b0ca393ad7"
+  },
+  {
+   "id": "api/users.py::my_following::decorator",
+   "line": 79,
+   "code": "@authenticate(token_auth)",
+   "status": "caught",
+   "tests": 1,
+   "a_test_failed_by_hand": true,
+   "deletion": "dc4b631093e6cb87"
+  },
+  {
+   "id": "api/users.py::my_followers::decorator",
+   "line": 88,
+   "code": "@authenticate(token_auth)",
+   "status": "missed",
+   "tests": 1,
+   "a_test_failed_by_hand": false,
+   "deletion": "c81e0c6394356742"
+  },
+  {
+   "id": "api/users.py::is_followed::decorator",
+   "line": 97,
+   "code": "@authenticate(token_auth)",
+   "status": "missed",
+   "tests": 1,
+   "a_test_failed_by_hand": false,
+   "deletion": "b84bc80e63a64080"
+  },
+  {
+   "id": "api/users.py::follow::decorator",
+   "line": 111,
+   "code": "@authenticate(token_auth)",
+   "status": "missed",
+   "tests": 1,
+   "a_test_failed_by_hand": false,
+   "deletion": "a6528d145542cf77"
+  },
+  {
+   "id": "api/users.py::unfollow::decorator",
+   "line": 127,
+   "code": "@authenticate(token_auth)",
+   "status": "missed",
+   "tests": 1,
+   "a_test_failed_by_hand": false,
+   "deletion": "df4931bb6d6c03af"
+  },
+  {
+   "id": "api/users.py::following::decorator",
+   "line": 143,
+   "code": "@authenticate(token_auth)",
+   "status": "missed",
+   "tests": 2,
+   "a_test_failed_by_hand": false,
+   "deletion": "894718eda06e0497"
+  },
+  {
+   "id": "api/users.py::followers::decorator",
+   "line": 153,
+   "code": "@authenticate(token_auth)",
+   "status": "missed",
+   "tests": 2,
+   "a_test_failed_by_hand": false,
+   "deletion": "bb7bfd348bd28698"
+  }
+ ]
+}

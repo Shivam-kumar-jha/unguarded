@@ -35,7 +35,7 @@ framework = "Django"
 repository = "https://github.com/healthchecks/healthchecks"
 commit = "54c16e9243a4e43a695ca24b1d547f266aa7fe17"
 python = "3.13"
-install = ["-r", "requirements.txt", "pytest", "pytest-django"]
+install = ["-r", "requirements.txt", "-r", "requirements-dev.txt", "pytest", "pytest-django"]
 needs = "the headers of libcurl, to build pycurl"
 env = { SECRET_KEY = "not-a-secret" }
 sources = ["hc"]
@@ -46,7 +46,7 @@ framework = "Django REST"
 repository = "https://github.com/sissbruecker/linkding"
 commit = "33a9c58f57225a81d820ebd47bae653264fcbc59"
 python = "3.15"
-install = ["-e", ".", "pytest", "pytest-django", "pytest-xdist", "playwright", "django-debug-toolbar"]
+install = ["-r", "pyproject.toml", "pytest", "pytest-django", "pytest-xdist", "playwright", "django-debug-toolbar"]
 setup = ["mkdir -p data"]
 sources = ["bookmarks"]
 pytest = ["bookmarks/tests", "--ignore=bookmarks/tests/test_http_client.py"] # needs cryptography, not built for 3.15 yet
