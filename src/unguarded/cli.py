@@ -1,0 +1,194 @@
+"""The command line."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import tomllib
+from collections import Counter
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Any
+
+from . import __version__
+from .compare import compare
+from .patch import diff
+from .report import GAPS, describe, place, save_known, split_known, summary, to_json, to_sarif
+from .rewrite import Inventory, Settings, find_checks
+from .run import UNCLEAR, CannotRun, Project, Report, Verdict
+
+EXAMPLES = """
+examples:
+  unguarded list app                     every access check in the folder app
+  unguarded test app                     switch each one off and run your tests
+  unguarded test app -- tests/api -q     the same, with arguments for pytest
+  unguarded diff main app                checks that were removed or added since main
+  unguarded patch ID app | git apply     delete one check for real, to see for yourself
+
+exit code: 0 all good, 1 something to look at, 2 it could not run
+"""
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    words = list(sys.argv[1:] if argv is None else argv)
+    for_pytest: list[str] | None = None
+    if "--" in words:
+        words, for_pytest = words[: words.index("--")], words[words.index("--") + 1 :]
+    options = _parser().parse_args(words)
+    root = Path.cwd().resolve()
+    config = _config(root)
+    sources = [root / s for s in options.sources or config.get("sources", [])]
+    if not sources:
+        return _fail("Say which folder holds your application, for example: unguarded test app")
+    for source in sources:
+        if not source.exists():
+            return _fail(f"There is no {source.relative_to(root)} here.")
+    settings = Settings(frozenset(config.get("callers", [])), frozenset(config.get("guards", [])))
+    try:
+        if options.command == "list":
+            return _list(find_checks(sources, root, settings))
+        if options.command == "diff":
+            return _diff(options.revision, sources, root, settings)
+        if options.command == "patch":
+            return _patch(options.id, find_checks(sources, root, settings), root)
+        arguments = for_pytest if for_pytest is not None else config.get("pytest", [])
+        return _test(options, Project(sources, root, settings, arguments, options.timeout))
+    except (ValueError, CannotRun) as problem:
+        return _fail(str(problem))
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="unguarded",
+        description="Delete an access check. Would your tests notice?",
+        epilog=EXAMPLES,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument("--version", action="version", version=f"unguarded {__version__}")
+    commands = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
+
+    listing = commands.add_parser("list", help="show every access check it can find")
+    test = commands.add_parser("test", help="switch each check off and see whether your tests notice")
+    test.add_argument("--only", metavar="TEXT", help="just the checks whose id contains this text")
+    test.add_argument("--jobs", type=int, default=1, metavar="N",
+                      help="run N at once; only safe if every pytest process gets its own database")  # fmt: skip
+    test.add_argument("--timeout", type=float, default=60, metavar="S", help="seconds allowed for starting up")
+    test.add_argument("--all", action="store_true", help="also show the checks that were caught")
+    test.add_argument("--json", type=Path, metavar="FILE", help="write the full result")
+    test.add_argument("--sarif", type=Path, metavar="FILE", help="write the gaps for GitHub code scanning")
+    test.add_argument("--known", type=Path, metavar="FILE", help="gaps listed here do not fail the run")
+    test.add_argument("--save-known", type=Path, metavar="FILE", help="write today's gaps to such a list")
+    change = commands.add_parser("diff", help="show the checks that a change removed or added")
+    change.add_argument("revision", help="a git branch, tag or commit to compare with")
+    patch = commands.add_parser("patch", help="print a diff that deletes one check")
+    patch.add_argument("id", help="as shown by `unguarded list`")
+    for command in (listing, test, change, patch):
+        command.add_argument("sources", nargs="*", metavar="SOURCE", help="folder or file with application code")
+    return parser
+
+
+def _config(root: Path) -> dict[str, Any]:
+    file = root / "pyproject.toml"
+    if not file.exists():
+        return {}
+    found = tomllib.loads(file.read_text(encoding="utf-8")).get("tool", {}).get("unguarded", {})
+    return dict(found)
+
+
+def _fail(message: str) -> int:
+    print(message, file=sys.stderr)
+    return 2
+
+
+def _warn_unreadable(files: dict[str, str]) -> None:
+    for name, why in files.items():
+        print(f"Skipped {name}: {why}", file=sys.stderr)
+
+
+def _list(found: Inventory) -> int:
+    _warn_unreadable(found.unreadable)
+    for check in found.checks:
+        print(f"{place(check)}  {check.code}\n    {check.id}")
+    kinds = ", ".join(f"{n} {kind}" for kind, n in Counter(c.kind for c in found.checks).most_common())
+    print(f"\n{len(found.checks)} access checks{f' ({kinds})' if kinds else ''}.")
+    return 0
+
+
+def _diff(revision: str, sources: list[Path], root: Path, settings: Settings) -> int:
+    change = compare(revision, sources, root, settings)
+    _warn_unreadable(change.unreadable)
+    for sign, title, checks in (("-", "Removed", change.removed), ("+", "Added", change.added)):
+        if checks:
+            print(f"{title} since {revision}:")
+        for check in checks:
+            print(f"  {sign} {check.file}  {check.function}\n      {check.code}")
+    print(f"{len(change.removed)} removed, {len(change.added)} added, {len(change.moved)} moved.")
+    return 1 if change.removed else 0
+
+
+def _patch(name: str, found: Inventory, root: Path) -> int:
+    check = next((c for c in found.checks if c.id == name), None)
+    if check is None:
+        return _fail(f"No access check has the id {name}. `unguarded list` shows them all.")
+    print(diff(check, root), end="")
+    return 0
+
+
+def _test(options: argparse.Namespace, project: Project) -> int:
+    found = find_checks(project.sources, project.root, project.settings)
+    _warn_unreadable(found.unreadable)
+    checks = [c for c in found.checks if not options.only or options.only in c.id]
+    if not checks:
+        return _fail("No access checks found. `unguarded list` shows what it recognises.")
+    live = sys.stderr.isatty()
+    finished = 0
+
+    def started(report: Report) -> None:
+        print(f"{len(checks)} access checks, {report.tests} passing tests.", flush=True)
+        if report.failing:
+            print(f"{len(report.failing)} tests already fail, so they are left out.")
+        if report.unsteady:
+            print(f"{len(report.unsteady)} tests only pass outside this tool, so they are left out.")
+
+    def tell(verdict: Verdict) -> None:
+        nonlocal finished
+        finished += 1
+        if live:
+            print(f"\r{finished} of {len(checks)}", end="", file=sys.stderr, flush=True)
+
+    try:
+        report = project.examine(checks, options.jobs, tell, started)
+    except CannotRun as problem:
+        tail = "\n".join(str(problem).strip().splitlines()[-25:])
+        return _fail(f"{tail}\n\nYour tests have to pass before a check can be switched off. pytest said the above.")
+    if live:
+        print("\r\033[K", end="", file=sys.stderr)
+
+    arrived = any(v.tests for v in report.verdicts)
+    if not arrived:
+        return _fail(
+            "No test reached any access check. Either none of them make requests, or they talk to an\n"
+            "application in another process, which this tool cannot see into."
+        )
+    gaps, closed = report.having(*GAPS), 0
+    if options.known and options.known.exists():
+        gaps, closed = split_known(gaps, options.known)
+    shown = report.verdicts if options.all else [*gaps, *report.having(UNCLEAR)]
+    if shown:
+        print("\n" + "\n\n".join(describe(v) for v in shown))
+    print(f"\n{summary(report)} ({report.seconds:.0f} seconds)")
+    if options.known:
+        print(f"{len(gaps)} new since {options.known}." + (f" {closed} known gaps are closed." if closed else ""))
+    if options.json:
+        options.json.write_text(json.dumps(to_json(report), indent=2) + "\n", encoding="utf-8")
+    if options.sarif:
+        options.sarif.write_text(json.dumps(to_sarif(gaps), indent=2) + "\n", encoding="utf-8")
+    if options.save_known:
+        print(f"Wrote {save_known(report.verdicts, options.save_known)} known gaps to {options.save_known}.")
+        return 0
+    return 1 if gaps else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
