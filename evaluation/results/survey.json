@@ -1,80 +1,80 @@
 {
  "flask-tutorial": {
   "found": 5,
-  "not about access": 0,
-  "401 or 403": 1,
+  "something else": 0,
+  "refusals": 1,
   "explained": 1
  },
  "microblog-api": {
   "found": 30,
-  "not about access": 0,
-  "401 or 403": 9,
+  "something else": 0,
+  "refusals": 9,
   "explained": 9
  },
  "full-stack-fastapi-template": {
   "found": 18,
-  "not about access": 0,
-  "401 or 403": 8,
-  "in an except block": 1,
+  "something else": 0,
+  "refusals": 8,
+  "in except": 1,
   "explained": 7
  },
  "healthchecks": {
-  "found": 166,
-  "not about access": 3,
-  "401 or 403": 53,
+  "found": 167,
+  "something else": 3,
+  "refusals": 53,
   "explained": 50,
-  "neither": 1,
-  "in an except block": 2
+  "unexplained": 1,
+  "in except": 2
  },
  "linkding": {
   "found": 74,
-  "not about access": 0,
-  "401 or 403": 8,
+  "something else": 0,
+  "refusals": 8,
   "explained": 5,
-  "neither": 3
+  "unexplained": 3
  },
  "CTFd": {
   "found": 355,
-  "not about access": 25,
-  "401 or 403": 80,
+  "something else": 25,
+  "refusals": 80,
   "explained": 66,
-  "neither": 8,
-  "in an except block": 6
+  "unexplained": 8,
+  "in except": 6
  },
  "babybuddy": {
   "found": 72,
-  "not about access": 1,
-  "401 or 403": 10,
+  "something else": 1,
+  "refusals": 10,
   "explained": 10
  },
  "wger": {
   "found": 353,
-  "not about access": 11,
-  "401 or 403": 105,
+  "something else": 11,
+  "refusals": 105,
   "explained": 104,
-  "in an except block": 1
+  "in except": 1
  },
  "mealie": {
   "found": 39,
-  "not about access": 3,
-  "401 or 403": 41,
+  "something else": 3,
+  "refusals": 41,
   "explained": 33,
-  "in an except block": 5,
-  "neither": 3
+  "in except": 5,
+  "unexplained": 3
  },
  "ihatemoney": {
   "found": 10,
-  "not about access": 0,
-  "401 or 403": 2,
-  "in an except block": 1,
-  "neither": 1
+  "something else": 0,
+  "refusals": 2,
+  "in except": 1,
+  "unexplained": 1
  },
  "total": {
-  "found": 1122,
-  "not about access": 43,
-  "401 or 403": 317,
+  "found": 1123,
+  "something else": 43,
+  "refusals": 317,
   "explained": 285,
-  "in an except block": 16,
-  "neither": 16
+  "in except": 16,
+  "unexplained": 16
  }
 }

@@ -67,8 +67,8 @@ There are four answers. **Caught**: a test fails without the check. **Missed**: 
 still pass without it. **Never run**: no test gets as far as the check. **Unclear**: no trustworthy answer, and it
 says why.
 
-A missed check is not a hole in your application. The check is there, and it works. But if somebody removed it by
-mistake, no test would say so. The cure is one more test: make that request as someone who should be refused.
+A missed check is not a hole in your application. The check is there. But if somebody removed it by mistake, no test
+would say so. The cure is one more test: make that request as someone who should be refused.
 
 ### In a pull request
 
@@ -94,6 +94,12 @@ guards = ["paying_customers"]   # more decorators, mixins and dependencies that 
 
 A line with the comment `# unguarded: ignore` is left alone.
 
+### Before you run it
+
+It runs your own tests, again and again, each time with one access check missing. Whatever your tests do will happen
+to people who should not be able to do it. So use a throwaway database, as for any test run, and never real data. The
+tool itself changes none of your files, opens no port and sends nothing anywhere.
+
 ## How it works
 
 1. **Find.** It reads the syntax tree of every file and looks for code that turns a request away because of who is
@@ -105,6 +111,16 @@ A line with the comment `# unguarded: ignore` is left alone.
 5. **Doubt.** When a test fails, the same tests run again with the check in place. A test that fails both times
    proves nothing, and it does not count.
 
+```mermaid
+flowchart LR
+    find[Find the checks] --> watch[Run the tests:<br>which one reaches<br>which check?]
+    watch --> off[Switch one check off,<br>run the tests that reach it]
+    off -- all pass --> missed([missed])
+    off -- one fails --> control[Same tests again,<br>check switched on]
+    control -- it passes now --> caught([caught])
+    control -- it still fails --> drop[Leave that test out] --> off
+```
+
 ```python
 if note.owner_id != me.id:                      # what you wrote
 if on("…") and note.owner_id != me.id:          # what runs
@@ -112,28 +128,42 @@ if on("…") and note.owner_id != me.id:          # what runs
 
 ## Is it right?
 
-I ran it on real projects, at the commits linked below. To confirm an answer, a
-[script](evaluation/evaluate.py) deletes the check from the source file, runs the project's whole test suite with
-plain pytest, and puts the file back. That shares neither the switches nor the choice of tests with the tool.
+**Does it judge the checks correctly?** I ran it on real projects, at the commits linked below. To confirm an
+answer, a [script](evaluation/evaluate.py) deletes the check from the source file, runs the project's whole test
+suite with plain pytest, and puts the file back. That shares neither the switches nor the choice of tests with the
+tool.
 
 <!-- results: python evaluation/evaluate.py --table -->
 <!-- end of results -->
 
-The missed checks are gaps in tests, not vulnerabilities. Its own tests also compare thousands of
-[random programs](tests/test_same_behaviour.py) in three versions: as written, with switches, and with a check
-deleted from the text.
+The missed checks are gaps in tests, not vulnerabilities.
+
+**Does it find the right things?** In ten open-source projects it finds 1,123 access checks. Read one by one, 43 of
+them turned out to be [something else](evaluation/not_about_access.txt), such as a full quota. The same projects
+answer 401 or 403 in 317 places. The tool has a check for 285 of those, and 16 more are in `except` blocks, which it
+cannot switch off. The rules were tuned on these ten, so expect a little worse on yours.
+[`survey.py`](evaluation/survey.py) counts again.
+
+**Is a switch the same as a deletion?** [Random programs](tests/test_same_behaviour.py) are run in three versions: as
+written, with switches, and with a check deleted from the text. They have to agree on every outcome.
 
 ## What it cannot do
 
 - **It cannot find a check that was never written.** It tells you whether the checks you have are tested.
 - **It does not see every check.** Refusals in an `except` block, raw SQL, lists filtered in Python, and
   conditions that are built in a variable first are not recognised.
-- **A shared check counts once.** If 30 routes use the same `get_current_user`, one test on one route is enough for
-  "caught". It does not tell you that the other 29 are never tested.
+- **A shared check counts once.** If 30 routes read the user from the same `get_current_user`, one test on one route
+  is enough for "caught". It does not tell you that the other 29 are never tested without a login.
 - **A missed check can be redundant.** Sometimes a second check turns the same person away. The tests cannot tell
   you which of the two you need, and neither can this tool.
 - **The application has to run inside the test process.** Tests that talk to a separate server see nothing change.
 - **Some findings are not about access.** A 403 for a full quota looks the same as one for a stranger.
+
+## Next
+
+- Say for each route whether a shared check, such as `get_current_user`, is ever tested there.
+- Switch off refusals in `except` blocks, such as an expired token.
+- Recognise Django's `LoginRequiredMiddleware`.
 
 ## Related work
 

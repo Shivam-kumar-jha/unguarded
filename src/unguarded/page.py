@@ -68,8 +68,8 @@ def to_html(report: Report, root: Path, title: str, link: str = "") -> str:
     if gaps:
         headline = f"{len(gaps)} of {total} can be deleted and every test still passes"
         meaning = (
-            "A gap is not a hole in the application: the check is there, and it works. But if it were ever "
-            "removed by mistake, no test would say so."
+            "A gap is not a hole in the application: the check is there. But if it were ever removed by "
+            "mistake, no test would say so."
         )
     else:
         headline = f"{total}, and a test fails for each one that is deleted"

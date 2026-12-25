@@ -1,5 +1,6 @@
 """The README shows real output and real numbers. These tests keep it that way."""
 
+import json
 import re
 import subprocess
 import sys
@@ -36,8 +37,16 @@ def test_the_table_shows_the_stored_results():
     assert shown.strip() == done.stdout.strip()
 
 
+def test_the_survey_numbers():
+    total = json.loads((ROOT / "evaluation/results/survey.json").read_text(encoding="utf-8"))["total"]
+    [text] = re.findall(r"Does it find the right things\?(.*?)tuned on these ten", README, re.DOTALL)
+    shown = [int(n.replace(",", "")) for n in re.findall(r"\b\d[\d,]*\b", text) if n not in ("401", "403")]
+    names = ("found", "something else", "refusals", "explained", "in except")
+    assert shown == [total[name] for name in names]
+
+
 def test_every_command_in_the_readme_exists():
-    options = set(re.findall(r"(?<=[ `])--[a-z-]+(?=[ `])", README.split("## How it works")[0]))
+    options = set(re.findall(r"(?<=[ `])--[a-z][a-z-]*(?=[ `])", README.split("## How it works")[0]))
     options |= {"--save-known"}
     offered = Folder(ROOT).unguarded("test", "--help").out
     assert {o for o in options if o not in offered} == set()

@@ -38,7 +38,7 @@ def refusals(tree: ast.Module, lines: set[int]) -> Counter[str]:
                 here = explained or found(node) or (i > 0 and found(block[i - 1]))
                 handler = in_except or isinstance(stmt, ast.ExceptHandler)
                 if isinstance(stmt, ast.Raise | ast.Expr | ast.Return) and refusal([stmt]) == DENIED:
-                    counts["explained" if here else "in an except block" if handler else "neither"] += 1
+                    counts["explained" if here else "in except" if handler else "unexplained"] += 1
                 walk(stmt, here if not isinstance(stmt, ast.FunctionDef | ast.AsyncFunctionDef) else False, handler)
 
     walk(tree, False, False)
@@ -65,8 +65,8 @@ def main() -> None:
             answers += refusals(ast.parse(file.read_bytes()), lines)
         result[name] = {
             "found": len(ids),
-            "not about access": len(ids & others),
-            "401 or 403": answers.total(),
+            "something else": len(ids & others),
+            "refusals": answers.total(),
             **answers,
         }
         others -= ids

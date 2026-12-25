@@ -29,6 +29,7 @@ from typing import Any
 
 HERE = Path(__file__).resolve().parent
 BY_HAND = HERE / "results" / "by_hand.json"
+DOCS = HERE.parent / "docs"  # published as a small website
 PROJECTS: dict[str, dict[str, Any]] = tomllib.loads((HERE / "projects.toml").read_text(encoding="utf-8"))
 
 
@@ -74,7 +75,8 @@ def evaluate(name: str, project: dict[str, Any], work: Path) -> None:
 
     with tempfile.TemporaryDirectory() as temporary:
         answer, patch = Path(temporary) / "result.json", Path(temporary) / "check.patch"
-        done = run([*tool, "test", *sources, "--json", answer, "--", *arguments], folder, env, check=False)
+        files = ["--json", answer, "--html", DOCS / f"{name}.html", "--title", name]
+        done = run([*tool, "test", *sources, *files, "--", *arguments], folder, env, check=False)
         print(f"{name}: {done.stdout.strip().splitlines()[-1]}", flush=True)
         found = json.loads(answer.read_text(encoding="utf-8"))
         checks = found["checks"]
@@ -119,17 +121,18 @@ def evaluate(name: str, project: dict[str, Any], work: Path) -> None:
     path.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+def results() -> dict[str, dict[str, Any]]:
+    paths = {name: HERE / "results" / f"{name}.json" for name in PROJECTS}
+    return {name: json.loads(path.read_text(encoding="utf-8")) for name, path in paths.items() if path.exists()}
+
+
 def table() -> str:
     """The results as Markdown, for the README."""
     lines = [
         "| Project | Framework | Tests | Access checks | Caught | Missed | Never run | Unclear | Same answer by hand |",
         "| --- | --- | --: | --: | --: | --: | --: | --: | --: |",
     ]
-    for name in PROJECTS:
-        path = HERE / "results" / f"{name}.json"
-        if not path.exists():
-            continue
-        result = json.loads(path.read_text(encoding="utf-8"))
+    for name, result in results().items():
         checks = result["checks"]
         counts = Counter(c["status"] for c in checks)
         clear = [c for c in checks if c["a_test_failed_by_hand"] is not None and c["status"] != "unclear"]
@@ -138,6 +141,39 @@ def table() -> str:
         numbers = [result["tests"], len(checks), *(counts[s] for s in ("caught", "missed", "never run", "unclear"))]
         lines.append(f"| {link} | {result['framework']} | {' | '.join(map(str, numbers))} | {same} of {len(clear)} |")
     return "\n".join(lines)
+
+
+def front_page() -> str:
+    """The first page of the website: one line for each project."""
+    from unguarded.page import STYLE
+
+    rows = ""
+    for name, result in results().items():
+        gaps = sum(c["status"] in ("missed", "never run") for c in result["checks"])
+        about = f"{result['framework']}, {result['tests']:,} tests"
+        rows += (
+            f'<article><span></span><div><h3><a href="{name}.html">{name}</a></h3><p>{gaps} of its '
+            f"{len(result['checks'])} access checks can be deleted without a test failing. {about}.</p>"
+            "</div></article>\n"
+        )
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>unguarded: delete an access check, and see whether the tests notice</title>
+<style>{STYLE}</style>
+<main>
+<header><span>unguarded</span>
+<a href="https://github.com/Shivam-kumar-jha/unguarded">Code and documentation</a></header>
+<h1>Delete an access check. Would the tests notice?</h1>
+<p>Is this person logged in? Is this record theirs? When a check like that gets lost, nothing breaks, and only a test
+can tell. This tool finds the access checks in a Python web application, switches each one off by itself, and runs the
+tests. These are its reports for some open-source projects.</p>
+<p>They show gaps in tests, not vulnerabilities. Every check listed here is in place.</p>
+<h2>Projects</h2>
+{rows}</main>
+</html>
+"""
 
 
 def main() -> None:
@@ -151,6 +187,7 @@ def main() -> None:
         print(table())
     for name in options.names:
         evaluate(name, PROJECTS[name], options.work.resolve())
+        (DOCS / "index.html").write_text(front_page(), encoding="utf-8")
 
 
 if __name__ == "__main__":
