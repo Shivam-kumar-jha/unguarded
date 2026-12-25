@@ -21,7 +21,7 @@ git clone https://github.com/Shivam-kumar-jha/unguarded
 cd unguarded
 python3 -m venv .venv
 source .venv/bin/activate
-pip install . fastapi httpx
+pip install . fastapi httpx2
 cd examples/notes
 unguarded test app.py
 ```

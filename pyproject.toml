@@ -32,7 +32,7 @@ Repository = "https://github.com/Shivam-kumar-jha/unguarded"
 
 [dependency-groups]
 dev = [
-    "django", "djangorestframework", "fastapi", "flask", "httpx", "sqlalchemy",  # the sample projects
+    "django", "djangorestframework", "fastapi", "flask", "httpx2", "sqlalchemy",  # the sample projects
     "hypothesis", "mypy", "pytest-cov", "pytest-django", "pytest-xdist", "ruff",
 ]
 

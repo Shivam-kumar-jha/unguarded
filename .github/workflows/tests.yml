@@ -16,10 +16,10 @@ jobs:
       fail-fast: false
       matrix:
         system: [ubuntu-latest]
-        python: ["3.11", "3.12", "3.13", "3.14"]
+        python: ["3.11", "3.12", "3.13", "3.14", "3.15"]
         include:
           - system: macos-latest
-            python: "3.14"
+            python: "3.15"
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -40,7 +40,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.14"
-      - run: pip install . fastapi httpx check-jsonschema
+      - run: pip install . fastapi httpx2 check-jsonschema
       - run: unguarded test app.py --sarif gaps.sarif || test $? -eq 1
         working-directory: examples/notes
       - run: check-jsonschema --schemafile "$SCHEMA" gaps.sarif
